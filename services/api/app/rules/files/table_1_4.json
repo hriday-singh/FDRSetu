@@ -1,0 +1,21 @@
+{
+  "id": "table_1_4",
+  "name": "Security deposit by programme and level (lakh rupees)",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "effective_year": "2024-25, 2025-26, 2026-27",
+  "status": "confirmed",
+  "source": {"clause": "1.12 / Table 1.4", "page": 10},
+  "params": {
+    "academic_years": ["2024-25", "2025-26", "2026-27"],
+    "base_lakh": {
+      "engineering": {"diploma": 15, "ug": 35, "pg": 15},
+      "planning": {"diploma": 15, "ug": 15, "pg": 15},
+      "applied_arts": {"diploma": 15, "ug": 15, "pg": 15},
+      "design": {"diploma": 15, "ug": 15, "pg": 15},
+      "hmct": {"diploma": 15, "ug": 15, "pg": 15},
+      "computer_applications": {"diploma": null, "ug": 5, "pg": 15},
+      "management": {"diploma": null, "ug": 5, "pg": 15}
+    }
+  }
+}

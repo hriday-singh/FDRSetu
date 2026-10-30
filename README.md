@@ -5,7 +5,7 @@ SIH 2026, problem statement SIH26265.
 
 FDR Setu tracks every security deposit from submission to release. It reads and checks the evidence documents, applies the handbook rules and cites the clause for every result, and keeps "submitted by the institution" separate from "confirmed by the bank".
 
-Status: planning. No code yet. `docs/PLAN.md` is the source of truth.
+Status: backend steps 1-7 built (see Run). `docs/PLAN.md` is the source of truth.
 
 ---
 
@@ -150,18 +150,27 @@ flowchart LR
 | `docs/BACKEND.md` | API layers, SQLite setup, auth, jobs, crypto, endpoints, tests |
 | `docs/PIPELINE.md` | Document pipeline stage by stage, OCR research and choice, CI pipeline |
 
-## Run (planned)
+## Run
+
+Backend (steps 1-7 of PLAN.md section 15) is built. Web is not started yet.
 
 ```
-# API + worker
-cd services/api && uv sync && uv run uvicorn app.main:app --port 8000
-cd services/api && uv run python -m app.jobs.worker
+uv sync --all-packages --all-groups          # once, from the repo root
 
-# SimBank
-cd services/simbank && uv sync && uv run uvicorn app.main:app --port 8001
+# API: copy services/api/.env.example to .env, fill VAULT_KEY and JWT_SECRET
+cd services/api
+uv run alembic upgrade head                  # you apply migrations yourself
+uv run python -m app.seed                    # synthetic users + institutions (prints password)
+uv run uvicorn app.main:app --port 8000
+uv run python -m app.jobs.worker             # second terminal
 
-# Web
-cd apps/web && npm install && npm run dev
+# SimBank (start before seeding so its key gets registered)
+cd services/simbank
+uv run alembic upgrade head
+uv run uvicorn app.main:app --port 8001
+
+# Checks (run inside each of packages/sealing, services/api, services/simbank)
+uv run ruff check . && uv run mypy . && uv run pytest -q    # -m "not ocr" skips the OCR test
 ```
 
 All sample data is synthetic and watermarked. SimBank is a simulator, not a real bank.

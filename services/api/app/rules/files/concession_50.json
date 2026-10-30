@@ -1,0 +1,17 @@
+{
+  "id": "concession_50",
+  "name": "50 percent concession for listed regions and women-only or PwD-only institutions",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "amendment": "2026-27 addendum item 10 (reported by two reports, not confirmed)",
+  "effective_year": "2026-27",
+  "status": "pending",
+  "source": {"clause": "1.12 (addendum)", "page": null},
+  "params": {
+    "multiplier": "0.5",
+    "region_category": ["north_east", "jammu_kashmir", "ladakh", "aspirational_district",
+                        "andaman_nicobar", "lakshadweep"],
+    "women_only": true,
+    "pwd_only": true
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "exemption_existing_5y",
+  "name": "Existing institutions under 1.3.3 that have existed more than five years are exempt",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "status": "confirmed",
+  "source": {"clause": "1.12 / 1.3.3", "page": 10},
+  "params": {
+    "application_type": ["existing"],
+    "years": 5,
+    "reference_day": "07-01",
+    "note": "Age in completed years at 1 July of the academic year. Exactly five goes to a human."
+  }
+}

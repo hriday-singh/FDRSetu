@@ -1,0 +1,9 @@
+{
+  "id": "leased_private_double",
+  "name": "Deposit doubled for private leased building or land",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "status": "confirmed",
+  "source": {"clause": "1.12 / Table 1.4 note", "page": 10},
+  "params": {"multiplier": "2", "land_status": ["leased_private"]}
+}

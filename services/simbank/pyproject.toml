@@ -1,0 +1,42 @@
+[project]
+name = "simbank"
+version = "0.1.0"
+description = "SIMULATED BANK for demonstration: sealed certificates, signed status"
+requires-python = ">=3.12"
+dependencies = [
+    "sealing",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0.30",
+    "alembic>=1.13",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "pymupdf>=1.24",
+    "segno>=1.6",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6", "httpx>=0.27", "zxing-cpp>=2.2", "numpy>=1.26"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+sealing = { workspace = true }
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+# PyMuPDF and SQLAlchemy DDL ship without full annotations.
+untyped_calls_exclude = ["pymupdf", "sqlalchemy"]
+mypy_path = "."
+
+[[tool.mypy.overrides]]
+module = ["fitz.*", "pymupdf.*", "segno.*", "zxingcpp.*"]
+ignore_missing_imports = true

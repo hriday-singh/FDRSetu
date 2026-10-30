@@ -1,0 +1,12 @@
+{
+  "id": "maturity_value",
+  "name": "Maturity value plausibility (advisory)",
+  "version": 1,
+  "edition": "FDR Setu design default",
+  "status": "confirmed",
+  "source": {"clause": "PLAN 6.7 maturity value plausibility", "page": null},
+  "params": {
+    "assumptions": ["simple", "annual", "quarterly"],
+    "margin_percent": "2"
+  }
+}

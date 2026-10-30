@@ -1,0 +1,10 @@
+{
+  "id": "exemption_university_4_10",
+  "name": "University exemptions",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "amendment": "2025-26 amendment reportedly changes 4.10(c)",
+  "status": "pending",
+  "source": {"clause": "4.10", "page": 42},
+  "params": {"note": "Not evaluated by the engine until confirmed; universities go to a human."}
+}

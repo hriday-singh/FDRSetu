@@ -1,0 +1,12 @@
+{
+  "id": "holding_period",
+  "name": "Deposit holding period",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "status": "confirmed",
+  "source": {"clause": "1.12 / Table 1.4", "page": 10},
+  "params": {
+    "years": 10,
+    "note": "Affidavit-6 template reads '8 years / 10 years'; a different tenure is a review flag, not a failure."
+  }
+}

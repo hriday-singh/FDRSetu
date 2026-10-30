@@ -1,0 +1,25 @@
+{
+  "id": "release_6_46",
+  "name": "Release of security deposit: documents, declarations, clearances",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "status": "confirmed",
+  "source": {"clause": "6.46", "page": null},
+  "params": {
+    "documents": {
+      "request_letter": ["request_letter"],
+      "affidavit_6": ["affidavit_6"],
+      "instrument_or_payment_proof": ["fdr_advice", "payment_receipt"],
+      "latest_loa_or_eoa": ["loa_eoa"]
+    },
+    "declarations": {
+      "no_dues_to_aicte": "No dues are payable to AICTE",
+      "students_not_affected": "No admitted student is left without completing the programme",
+      "no_pending_complaint": "No complaint or court matter is pending on the deposit"
+    },
+    "declarations_note": "DESIGN DEFAULT wording; confirm against the Affidavit-6 template before use.",
+    "clearance_units": ["pgrc", "vigilance", "grant_bureau"],
+    "embezzlement_extra_unit": "external_noc",
+    "order_type_by_route": {"legacy_fdr": "noc", "rpgf": "noc", "online_payment": "sanction"}
+  }
+}

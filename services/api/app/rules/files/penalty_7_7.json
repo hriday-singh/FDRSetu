@@ -1,0 +1,9 @@
+{
+  "id": "penalty_7_7",
+  "name": "Penalty for not depositing the required amount (preview only)",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "status": "confirmed",
+  "source": {"clause": "7.7", "page": 73},
+  "params": {"percent": "10", "base": "required deposit"}
+}

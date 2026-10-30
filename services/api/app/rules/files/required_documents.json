@@ -1,0 +1,13 @@
+{
+  "id": "required_documents",
+  "name": "Documents expected for each evidence route",
+  "version": 1,
+  "edition": "FDR Setu design default",
+  "status": "confirmed",
+  "source": {"clause": "PLAN 10 forms; APH Affidavit-3, Certificate-3", "page": null},
+  "params": {
+    "online_payment": ["payment_receipt", "affidavit_3"],
+    "legacy_fdr": ["fdr_advice", "bank_letter"],
+    "rpgf": ["fdr_advice"]
+  }
+}

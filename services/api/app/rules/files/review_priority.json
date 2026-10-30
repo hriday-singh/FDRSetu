@@ -1,0 +1,19 @@
+{
+  "id": "review_priority",
+  "name": "Review priority points (no fraud percentage)",
+  "version": 1,
+  "edition": "FDR Setu design default",
+  "status": "confirmed",
+  "source": {"clause": "PLAN 6.7 review-priority flags", "page": null},
+  "params": {
+    "points": {"info": 0, "low": 1, "medium": 3, "high": 6, "critical": 12},
+    "levels": [
+      {"level": "critical", "min_points": 12},
+      {"level": "high", "min_points": 6},
+      {"level": "medium", "min_points": 3},
+      {"level": "low", "min_points": 0}
+    ],
+    "any_critical_is_critical": true,
+    "note": "Points are a design default for ordering the review queue. They are not a probability of fraud."
+  }
+}

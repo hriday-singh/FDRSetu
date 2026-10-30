@@ -1,0 +1,17 @@
+[tool.uv.workspace]
+members = ["packages/sealing", "services/api", "services/simbank"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "B008", "RUF001", "RUF002", "RUF003", "SIM905"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests", "sealing"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106", "S311"]
+"**/migrations/versions/**" = ["E501"]

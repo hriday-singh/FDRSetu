@@ -1,0 +1,13 @@
+{
+  "id": "amount_human_review",
+  "name": "Cases the amount engine always sends to a human",
+  "version": 1,
+  "edition": "FDR Setu design default",
+  "status": "confirmed",
+  "source": {"clause": "1.12(ii), 2.25(d)", "page": null},
+  "params": {
+    "application_type": ["conversion", "top_up", "merger"],
+    "multiple_programmes": true,
+    "mixed_land": true
+  }
+}

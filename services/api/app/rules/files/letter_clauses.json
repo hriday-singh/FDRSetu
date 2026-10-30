@@ -1,0 +1,136 @@
+{
+  "id": "letter_clauses",
+  "name": "Bank letter protection check (proposed policy, not an AICTE standard)",
+  "version": 1,
+  "edition": "FDR Setu proposal",
+  "status": "confirmed",
+  "source": {"clause": "PLAN 7 clause library", "page": null},
+  "params": {
+    "weakening": [
+      "subject to",
+      "unless",
+      "provided that",
+      "except",
+      "to the extent permitted",
+      "at the discretion of",
+      "at our discretion",
+      "prior consent",
+      "reserves the right",
+      "reserve the right"
+    ],
+    "min_confidence_for_negation": 0.85,
+    "clauses": [
+      {
+        "id": "identity_beneficiary",
+        "title": "Instrument identity and AICTE named as beneficiary",
+        "basis": "our proposal, plus lien fields seen on bank advices",
+        "negation": false,
+        "positive": [
+          "in favou?r of (the )?(aicte|all india council for technical education)",
+          "(aicte|all india council for technical education)[^;]{0,40}\\bbeneficiary\\b",
+          "\\bbeneficiary\\b[^;]{0,40}\\b(aicte|all india council for technical education)"
+        ],
+        "contradict": []
+      },
+      {
+        "id": "lien_recorded",
+        "title": "Lien recorded in the bank's records in favour of AICTE",
+        "basis": "published precedent (public tender practice)",
+        "negation": false,
+        "positive": [
+          "\\blien\\b[^;]{0,60}\\b(marked|noted|recorded|created|exercised)\\b",
+          "\\b(marked|noted|recorded|created)\\b[^;]{0,40}\\blien\\b"
+        ],
+        "contradict": [
+          "\\blien\\b[^;]{0,40}\\b(has been|is|was) (removed|released|withdrawn|cancelled)\\b",
+          "\\bno lien\\b"
+        ]
+      },
+      {
+        "id": "payable_on_demand",
+        "title": "Payable on demand, without the depositor's consent, no lock-in",
+        "basis": "published precedent (clearing-corporation letters)",
+        "negation": true,
+        "positive": [
+          "payable[^;]{0,30}\\bon (first |written )?demand\\b",
+          "without (any )?(reference to|the consent of|consent of|recourse to) the (depositor|institution|trust|society)",
+          "\bno lock-?in( period)?\b"
+        ],
+        "contradict": [
+          "consent of the (depositor|institution|trust|society)[^;]{0,30}\\b(is|shall be|will be) (required|necessary|obtained)\\b",
+          "\\block-?in period\\b(?![^;]{0,20}\\b(no|nil|not)\\b)"
+        ]
+      },
+      {
+        "id": "no_other_clearance",
+        "title": "No other clearance needed for premature encashment",
+        "basis": "published precedent (clearing-corporation letters)",
+        "negation": true,
+        "positive": [
+          "\\bno (other|further|additional) (clearance|permission|approval|consent|formalit(y|ies))\\b",
+          "without (any )?(other|further) (clearance|permission|approval|formalit(y|ies))"
+        ],
+        "contradict": [
+          "(clearance|permission|approval|no objection) (from|of) (the )?(depositor|institution|trust|society|branch|controlling office)[^;]{0,30}\\b(is|shall be|will be) required\\b"
+        ]
+      },
+      {
+        "id": "no_facility",
+        "title": "No loan, overdraft or facility against the deposit",
+        "basis": "AICTE Certificate-3",
+        "negation": true,
+        "positive": [
+          "\\bno (loan|overdraft|advance|credit facility|facility)\\b",
+          "\\b(will|shall|would) not (be )?(grant(ed)?|allow(ed)?|sanction(ed)?|extend(ed)?|permit(ted)?)[^;]{0,30}\\b(loan|overdraft|advance|facility)\\b",
+          "\\bnot (be )?(granted|allowed|sanctioned|extended|permitted)[^;]{0,30}\\b(loan|overdraft|advance|facility)\\b"
+        ],
+        "contradict": [
+          "\\b(may|can|will|shall|could)( also)? (be )?(grant(ed)?|allow(ed)?|sanction(ed)?|extend(ed)?|permit(ted)?|avail(ed)?)( a| any| an)? (loan|overdraft|advance|credit facility|facility)\\b",
+          "\\b(loan|overdraft|advance|facility)[^;]{0,30}\\b(may|can) be (availed|granted|sanctioned|extended)\\b"
+        ]
+      },
+      {
+        "id": "verified_authentic",
+        "title": "Instrument verified from branch records and authentic",
+        "basis": "AICTE Certificate-3",
+        "negation": false,
+        "positive": [
+          "verified (from|with|against) (our|the)( branch)? (records|books)",
+          "\\b(genuine|authentic)\\b"
+        ],
+        "contradict": [
+          "\\bnot (been )?verified\\b",
+          "\\bcould not be verified\\b"
+        ]
+      },
+      {
+        "id": "no_set_off",
+        "title": "No adverse set-off against the depositor's other liabilities",
+        "basis": "our proposal",
+        "negation": true,
+        "positive": [
+          "\\bno (right of )?set[- ]?off\\b",
+          "\\b(will|shall) not (exercise|claim|apply)[^;]{0,30}\\bset[- ]?off\\b",
+          "\\bnot (be )?subject to (any )?set[- ]?off\\b"
+        ],
+        "contradict": [
+          "\\b(right|rights) (of|to) set[- ]?off\\b(?<!no right of set-off)(?<!no right of set off)",
+          "\\b(may|can|will|shall) (be )?(set[- ]?off|adjusted|appropriated) against\\b"
+        ]
+      },
+      {
+        "id": "release_on_instruction",
+        "title": "Release only on AICTE's written instruction; renewal and interest per AICTE",
+        "basis": "published precedent for release; renewal and interest wording is our proposal",
+        "negation": false,
+        "positive": [
+          "\\b(release|released|discharge|discharged|closed|encashed)\\b[^;]{0,60}\\b(only )?(on|upon|against) (the )?(written )?(instruction|instructions|advice|request|letter|authorisation|authorization) (of|from) (the )?(aicte|all india council for technical education)",
+          "\\b(renew(al|ed)?|interest)\\b[^;]{0,80}\\b(as per|per|on) (the )?(instruction|instructions|advice) (of|from) (the )?(aicte|all india council for technical education)"
+        ],
+        "contradict": [
+          "\\b(release|released|closed|encashed)\\b[^;]{0,40}\\b(on|upon) (the )?request of the (depositor|institution|trust|society)\\b"
+        ]
+      }
+    ]
+  }
+}

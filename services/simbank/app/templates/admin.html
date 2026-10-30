@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}SimBank admin{% endblock %}
+{% block body %}
+<h1>SimBank admin</h1>
+<h2>Fixed deposits</h2>
+<div class="scroll"><table>
+<thead><tr><th>FD number</th><th>Holders</th><th>Principal (paise)</th><th>Maturity</th><th>Lien</th><th>Facility</th><th>Closed</th></tr></thead>
+<tbody>
+{% for fd in fds %}
+<tr>
+  <td><a href="/admin/fd/{{ fd.fd_number }}">{{ fd.fd_number }}</a></td>
+  <td>{{ fd.holder_names | join(", ") }}</td>
+  <td>{{ fd.principal }}</td>
+  <td>{{ fd.maturity_date }}</td>
+  <td>{{ "active" if fd.lien_active else "released" }}</td>
+  <td>{{ "taken" if fd.facility_taken else "none" }}</td>
+  <td>{{ fd.closed_at or "" }}</td>
+</tr>
+{% else %}
+<tr><td colspan="7">No deposits yet. Create one with POST /fd.</td></tr>
+{% endfor %}
+</tbody></table></div>
+<h2>Release instructions</h2>
+{% include "instructions.html" %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{
+  "id": "leased_any_double",
+  "name": "Deposit doubled for any leased building or land ('private' removed)",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "amendment": "2026-27 addendum item 11 (reported by two reports, not confirmed)",
+  "effective_year": "2026-27",
+  "status": "pending",
+  "source": {"clause": "1.12 / Table 1.4 note (addendum)", "page": null},
+  "params": {"multiplier": "2", "land_status": ["leased_private", "leased_government"]}
+}

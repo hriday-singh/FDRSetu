@@ -1,0 +1,9 @@
+<div class="scroll"><table>
+<thead><tr><th>At</th><th>Instruction</th><th>FD</th><th>Result</th><th>Reason</th></tr></thead>
+<tbody>
+{% for i in instructions %}
+<tr><td>{{ i.at }}</td><td>{{ i.instruction_id }}</td><td>{{ i.fd_number }}</td><td>{{ i.status }}</td><td>{{ i.reason or "" }}</td></tr>
+{% else %}
+<tr><td colspan="5">No instructions received.</td></tr>
+{% endfor %}
+</tbody></table></div>

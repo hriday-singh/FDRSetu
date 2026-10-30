@@ -1,0 +1,9 @@
+{
+  "id": "exemption_government_new",
+  "name": "Government and Government-aided new institutions are exempt",
+  "version": 1,
+  "edition": "APH 2024-27",
+  "status": "confirmed",
+  "source": {"clause": "1.12", "page": 10},
+  "params": {"ownership": ["government", "government_aided"], "application_type": ["new_institution"]}
+}
