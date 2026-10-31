@@ -29,7 +29,6 @@ def _sqlite_pragmas(dbapi_conn: Any, _record: Any) -> None:
     cur = dbapi_conn.cursor()
     cur.execute("PRAGMA journal_mode = WAL")  # readers never block the writer
     cur.execute("PRAGMA foreign_keys = ON")
-    cur.execute("PRAGMA ignore_check_constraints = ON")
     cur.execute("PRAGMA busy_timeout = 5000")  # wait for the write lock instead of failing
     cur.execute("PRAGMA synchronous = NORMAL")  # safe with WAL
     cur.close()

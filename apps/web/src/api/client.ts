@@ -57,21 +57,13 @@ export class ApiClientError extends Error {
 }
 
 export class ApiClient {
+  // Memory only: XSS can't lift it from storage. Page reloads recover via the httpOnly refresh cookie.
   private accessToken: string | null = null
   private onUnauthorizedCallback: (() => void) | null = null
   private refreshPromise: Promise<string | null> | null = null
 
-  constructor() {
-    this.accessToken = localStorage.getItem('fdr_access_token')
-  }
-
   setAccessToken(token: string | null) {
     this.accessToken = token
-    if (token) {
-      localStorage.setItem('fdr_access_token', token)
-    } else {
-      localStorage.removeItem('fdr_access_token')
-    }
   }
 
   getAccessToken(): string | null {
