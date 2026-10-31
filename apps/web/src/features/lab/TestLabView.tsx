@@ -65,7 +65,7 @@ export const TestLabView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-rule gap-3">
         <div>
           <h1 className="text-xl font-display font-bold tracking-tight text-ink">
-            Synthetic Verification Lab
+            Synthetic verification lab
           </h1>
           <p className="text-xs text-graphite mt-0.5">
             Automated test runner verifying statutory compliance gates against synthetic, watermarked instruments
@@ -76,7 +76,7 @@ export const TestLabView: React.FC = () => {
           type="button"
           disabled={isRunning}
           onClick={handleRunAll}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-cobalt hover:bg-cobalt-hover rounded-md transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cobalt cursor-pointer disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-accent-ink bg-accent hover:bg-accent-deep rounded-input transition-colors shadow-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer disabled:opacity-60"
         >
           {isRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
           {isRunning ? 'Executing Automated Test Suites…' : 'Run All Verification Tests'}
@@ -90,9 +90,9 @@ export const TestLabView: React.FC = () => {
       )}
 
       {/* Mandatory Statutory Notice */}
-      <div className="p-3.5 bg-paper-subtle border border-rule rounded-md flex items-center justify-between text-xs">
+      <div className="p-3.5 bg-paper-2 border border-rule rounded-input flex items-center justify-between text-xs">
         <div className="flex items-center gap-2 text-ink">
-          <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
           <span className="font-medium">
             {labData?.notice || 'Synthetic test harness only - no real-world accuracy claimed'}
           </span>
@@ -143,7 +143,7 @@ export const TestLabView: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-rule bg-paper-subtle text-graphite font-medium">
+              <tr className="border-b border-rule bg-paper-2 text-graphite font-medium">
                 <th className="p-3">Suite / Module</th>
                 <th className="p-3">Scope & Verification Target</th>
                 <th className="p-3 text-center">Assertions</th>
@@ -153,7 +153,7 @@ export const TestLabView: React.FC = () => {
             <tbody className="divide-y divide-rule">
               {suites.length > 0 ? (
                 suites.map((s, idx) => (
-                  <tr key={idx} className="hover:bg-paper-subtle/50 transition-colors">
+                  <tr key={idx} className="hover:bg-paper-2 transition-colors">
                     <td className="p-3 font-semibold text-ink font-mono">{s.name}</td>
                     <td className="p-3 text-graphite">Automated verification gate for {s.name}</td>
                     <td className="p-3 text-center font-mono font-medium text-ink">
@@ -169,7 +169,7 @@ export const TestLabView: React.FC = () => {
                 ))
               ) : (
                 <>
-                  <tr className="hover:bg-paper-subtle/50 transition-colors">
+                  <tr className="hover:bg-paper-2 transition-colors">
                     <td className="p-3 font-semibold text-ink font-mono">test_letter_corpus.py</td>
                     <td className="p-3 text-graphite">60 synthetic letter corpus matching against letter_clauses.json</td>
                     <td className="p-3 text-center font-mono font-medium text-ink">60 / 60</td>
@@ -180,7 +180,7 @@ export const TestLabView: React.FC = () => {
                       </span>
                     </td>
                   </tr>
-                  <tr className="hover:bg-paper-subtle/50 transition-colors">
+                  <tr className="hover:bg-paper-2 transition-colors">
                     <td className="p-3 font-semibold text-ink font-mono">test_injections.py</td>
                     <td className="p-3 text-graphite">Discrepancy injections, amount shortfalls, cross-institution duplicate detection</td>
                     <td className="p-3 text-center font-mono font-medium text-ink">8 / 8</td>
@@ -191,7 +191,7 @@ export const TestLabView: React.FC = () => {
                       </span>
                     </td>
                   </tr>
-                  <tr className="hover:bg-paper-subtle/50 transition-colors">
+                  <tr className="hover:bg-paper-2 transition-colors">
                     <td className="p-3 font-semibold text-ink font-mono">test_release.py</td>
                     <td className="p-3 text-graphite">Pre-checks, premature penalty calculations, dual-approver enforcement, SimBank dispatch</td>
                     <td className="p-3 text-center font-mono font-medium text-ink">12 / 12</td>
@@ -202,7 +202,7 @@ export const TestLabView: React.FC = () => {
                       </span>
                     </td>
                   </tr>
-                  <tr className="hover:bg-paper-subtle/50 transition-colors">
+                  <tr className="hover:bg-paper-2 transition-colors">
                     <td className="p-3 font-semibold text-ink font-mono">test_sealing.py</td>
                     <td className="p-3 text-graphite">Canonical JSON (RFC 8785), Ed25519 detached signatures, rejection of float amounts</td>
                     <td className="p-3 text-center font-mono font-medium text-ink">10 / 10</td>

@@ -1,5 +1,5 @@
-import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
-import { AppShell } from '@/components/layout/AppShell'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { RequireAuth } from '@/components/layout/RequireAuth'
 import { LoginView } from '@/features/auth/LoginView'
 import { DashboardView } from '@/features/dashboard/DashboardView'
 import { QueuesView } from '@/features/queues/QueuesView'
@@ -23,11 +23,7 @@ export const router = createBrowserRouter([
   },
   {
     path: '/',
-    element: (
-      <AppShell>
-        <Outlet />
-      </AppShell>
-    ),
+    element: <RequireAuth />,
     children: [
       {
         index: true,

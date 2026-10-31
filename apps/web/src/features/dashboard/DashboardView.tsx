@@ -4,7 +4,6 @@ import {
   Clock,
   CheckCircle2,
   AlertTriangle,
-  ArrowRight,
   PlusCircle,
   ShieldCheck
 } from 'lucide-react'
@@ -64,7 +63,7 @@ export const DashboardView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-rule">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-            {isInstitution ? 'Institution Security Deposit Portal' : 'Statutory Scrutiny Workbench'}
+            {isInstitution ? 'Institution security deposit portal' : 'Statutory scrutiny workbench'}
           </h1>
           <p className="text-xs text-muted mt-0.5">
             {isInstitution
@@ -172,7 +171,7 @@ export const DashboardView: React.FC = () => {
                 to="/instruments"
                 className="text-xs text-muted hover:text-ink font-medium flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-accent rounded"
               >
-                <span>View all</span> <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>View all</span>
               </Link>
             </CardHeader>
 

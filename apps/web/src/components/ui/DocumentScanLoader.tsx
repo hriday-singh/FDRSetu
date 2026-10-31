@@ -130,13 +130,13 @@ export const DocumentScanLoader: React.FC<DocumentScanLoaderProps> = ({
         <div className="w-36 h-16 bg-paper border border-rule p-2 flex flex-col justify-between">
           <div className="flex items-center gap-1.5">
             <FileText className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
-            <div className="h-1.5 w-16 bg-paper-3 rounded" />
+            <div className="h-1.5 w-16 bg-paper-3 rounded-xs" />
           </div>
           <div className="space-y-1">
-            <div className="h-1 w-full bg-paper-2 rounded" />
-            <div className="h-1 w-20 bg-paper-2 rounded" />
+            <div className="h-1 w-full bg-paper-2 rounded-xs" />
+            <div className="h-1 w-20 bg-paper-2 rounded-xs" />
           </div>
-          <div className="flex justify-between items-center text-[10px] text-muted">
+          <div className="flex justify-between items-center text-[11px] text-muted">
             <span>OCR BBOX</span>
             <span>Ed25519</span>
           </div>

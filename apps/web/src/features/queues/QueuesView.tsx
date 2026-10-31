@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowRight, AlertTriangle } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { api } from '@/api/client'
 import type { Instrument } from '@/api/types'
 import { Card } from '@/components/ui/Card'
@@ -117,7 +117,7 @@ export const QueuesView: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-3 bg-error-bg border border-error-border rounded-input text-xs text-error font-medium">
+        <div className="p-3 bg-error-bg border border-error-border rounded-input text-xs text-error-fg font-medium" role="alert">
           {error}
         </div>
       )}
@@ -126,7 +126,7 @@ export const QueuesView: React.FC = () => {
         <div className="py-20 text-center text-xs text-muted">
           Loading queue records from API…
         </div>
-      ) : items.length === 0 ? (
+      ) : error ? null : items.length === 0 ? (
         <Card className="p-8 text-center space-y-2 bg-paper">
           <p className="text-xs text-muted font-medium">No items currently pending in this queue.</p>
           <p className="text-xs text-muted">All cases under this filter have been processed or moved to another stage.</p>
@@ -198,7 +198,7 @@ export const QueuesView: React.FC = () => {
                         to={`/cases/${item.id}`}
                         className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-input border border-rule bg-paper hover:bg-paper-2 text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
                       >
-                        <span>Open case</span> <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        <span>Open case</span>
                       </Link>
                     </td>
                   </tr>
@@ -240,7 +240,7 @@ export const QueuesView: React.FC = () => {
                     to={`/cases/${item.id}`}
                     className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-input border border-rule bg-paper hover:bg-paper-2 text-ink"
                   >
-                    <span>Open</span> <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                    <span>Open</span>
                   </Link>
                 </div>
               </div>

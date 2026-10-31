@@ -42,7 +42,7 @@ export const AdminConsoleView: React.FC = () => {
     <div className="space-y-6">
       <div className="pb-3 border-b border-rule">
         <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-          Bureau Administration and Key Directory
+          Bureau administration and key directory
         </h1>
         <p className="text-xs text-muted mt-0.5">
           Manage Ed25519 trusted participant bank keys, official contacts, and statutory surveillance parameters

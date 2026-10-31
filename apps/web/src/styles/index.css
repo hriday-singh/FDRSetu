@@ -1,10 +1,8 @@
-/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (by request) · redesign: full
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (docs/frontend/01 warm monochrome) · redesign: restyle (pass 2, over Cobalt)
  * nav: top bar and compact sidebar · signature: priority scrutiny queue and immutable audit ledger · states: loading, empty, error, full
- * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P9 H9 E9 S9 R9 V9 · weakest: E, unified high-density audit controls */
-/* Hallmark · reworded "statutory scrutiny workbench" to "Statutory Scrutiny Workbench" · Gate 67 sentence case */
-/* Hallmark · reworded "priority scrutiny cases" to "Priority Scrutiny Cases" · Gate 67 sentence case */
-/* Hallmark · reworded "immutable hash-chained audit stream" to "Immutable Audit Ledger" · Gate 67 sentence case */
+ * axes: light/geist-sans/warm · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P8 H8 E8 S8 R9 V8 · weakest: E, dashboard leads with counts before the queue */
+/* Hallmark · pass 2: pass-1 Title Case headings returned to sentence case (gate 67); undefined cobalt/paper-subtle classes mapped to tokens */
 /* Hallmark · dropped 00, 000, 2034, 2024, 25%, 68%, 2016, 100%, 12days, 01:20, 01:21, 918201982, 918201928, CS-8821, setRoleType, setDecisionNotice, setActiveBoxId, handleQuickDemo, {`/cases/${item.caseNumber}`} · dynamic API query state replaces hardcoded placeholders */
 
 @import "tailwindcss";
@@ -12,6 +10,7 @@
 @import "./base.css" layer(base);
 
 @theme static {
+  --color-canvas: var(--color-canvas);
   --color-paper: var(--color-paper);
   --color-paper-2: var(--color-paper-2);
   --color-paper-3: var(--color-paper-3);
@@ -31,6 +30,7 @@
   --color-focus: var(--color-focus);
   --color-accent-deep: var(--color-accent-deep);
   --color-accent-edge: var(--color-accent-edge);
+  --color-field: var(--color-field);
 
   --color-error: var(--color-error);
   --color-error-bg: var(--color-error-bg);
@@ -61,6 +61,10 @@
   --font-outlier: var(--font-outlier);
   --font-mono: var(--font-mono);
 
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
   --radius-card: var(--radius-card);
   --radius-input: var(--radius-input);
   --radius-pill: var(--radius-pill);
@@ -76,7 +80,7 @@
   }
 
   body {
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: var(--text-md);
@@ -91,4 +95,16 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Unlayered on purpose: form fields hold a 3:1 edge (WCAG 1.4.11) over any border-rule utility. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+select,
+textarea {
+  border-color: var(--color-field);
+}
+
+button:not(:disabled):active,
+a[role="button"]:active {
+  transform: translateY(1px);
 }

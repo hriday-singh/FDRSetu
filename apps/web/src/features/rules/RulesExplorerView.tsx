@@ -100,7 +100,7 @@ export const RulesExplorerView: React.FC = () => {
     <div className="space-y-6">
       <div className="pb-3 border-b border-rule">
         <h1 className="text-xl font-display font-bold tracking-tight text-ink">
-          Regulatory Rules & Handbook Explorer
+          Rules and handbook explorer
         </h1>
         <p className="text-xs text-graphite mt-0.5">
           Verifiable statutory clauses from the AICTE Approval Process Handbook (APH 2024-25 to 2026-27)
@@ -110,7 +110,7 @@ export const RulesExplorerView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left Clause List (5 cols) */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="flex items-center border border-rule rounded-md px-2.5 py-1.5 bg-paper focus-within:border-cobalt focus-within:ring-1 focus-within:ring-cobalt">
+          <div className="flex items-center border border-rule rounded-input px-2.5 py-1.5 bg-paper focus-within:border-accent focus-within:ring-1 focus-within:ring-accent">
             <Search className="w-3.5 h-3.5 text-graphite mr-2 shrink-0" />
             <input
               type="text"
@@ -128,26 +128,26 @@ export const RulesExplorerView: React.FC = () => {
                 <div
                   key={c.id}
                   onClick={() => setSelectedClause(c)}
-                  className={`p-3 rounded-md border text-xs cursor-pointer transition-colors ${
+                  className={`p-3 rounded-input border text-xs cursor-pointer transition-colors ${
                     isSelected
-                      ? 'border-cobalt bg-paper ring-1 ring-cobalt'
-                      : 'border-rule bg-paper hover:border-graphite/40'
+                      ? 'border-accent bg-paper ring-1 ring-accent'
+                      : 'border-rule bg-paper hover:border-rule-2'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-bold text-ink">{c.clauseNumber}</span>
                     <span
-                      className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold ${
+                      className={`text-[9px] font-mono px-1.5 py-0.5 rounded-xs font-semibold ${
                         c.status === 'VERIFIED'
                           ? 'bg-success-bg text-success-ink border border-success-rule'
                           : 'bg-warning-bg text-warning-ink border border-warning-rule'
                       }`}
                     >
-                      {c.status}
+                      {c.status.toLowerCase()}
                     </span>
                   </div>
                   <div className="font-medium text-ink/90 truncate">{c.title}</div>
-                  <div className="text-[10px] text-graphite mt-1 font-mono">
+                  <div className="text-[11px] text-graphite mt-1 font-mono">
                     Page {c.page} | {c.edition}
                   </div>
                 </div>
@@ -168,7 +168,7 @@ export const RulesExplorerView: React.FC = () => {
                   {selectedClause.title}
                 </h3>
               </div>
-              <span className="text-[10px] font-mono bg-paper-subtle text-graphite px-2 py-0.5 rounded border border-rule">
+              <span className="text-[11px] font-mono bg-paper-2 text-graphite px-2 py-0.5 rounded-xs border border-rule">
                 Page {selectedClause.page}
               </span>
             </div>
@@ -177,7 +177,7 @@ export const RulesExplorerView: React.FC = () => {
               <span className="text-xs font-semibold text-graphite block mb-1">
                 Official Regulatory Text:
               </span>
-              <blockquote className="p-3 bg-paper-subtle rounded border-l-2 border-cobalt text-xs text-ink leading-relaxed font-sans italic">
+              <blockquote className="p-3 bg-paper-2 rounded-xs border-l-2 border-accent text-xs text-ink leading-relaxed font-sans">
                 “{selectedClause.content}”
               </blockquote>
             </div>
@@ -193,7 +193,7 @@ export const RulesExplorerView: React.FC = () => {
           {/* Interactive Calculator Sandbox */}
           <Card>
             <div className="flex items-center gap-2 pb-2 mb-3 border-b border-rule">
-              <Calculator className="w-4 h-4 text-cobalt" />
+              <Calculator className="w-4 h-4 text-accent" />
               <CardTitle>Interactive Statutory Calculator Sandbox</CardTitle>
             </div>
 
@@ -203,7 +203,7 @@ export const RulesExplorerView: React.FC = () => {
                 <select
                   value={calcProg}
                   onChange={(e) => setCalcProg(Number(e.target.value))}
-                  className="w-full text-xs rounded border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cobalt"
+                  className="w-full text-xs rounded-xs border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                 >
                   <option value={3500000}>Engineering UG (₹ 35L)</option>
                   <option value={1500000}>Diploma / PG (₹ 15L)</option>
@@ -216,7 +216,7 @@ export const RulesExplorerView: React.FC = () => {
                 <select
                   value={calcMultiplier}
                   onChange={(e) => setCalcMultiplier(Number(e.target.value))}
-                  className="w-full text-xs rounded border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cobalt"
+                  className="w-full text-xs rounded-xs border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                 >
                   <option value={1.0}>Owned Land (1.0x)</option>
                   <option value={2.0}>Leased Land (2.0x)</option>
@@ -228,7 +228,7 @@ export const RulesExplorerView: React.FC = () => {
                 <select
                   value={calcConcession}
                   onChange={(e) => setCalcConcession(Number(e.target.value))}
-                  className="w-full text-xs rounded border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-cobalt"
+                  className="w-full text-xs rounded-xs border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                 >
                   <option value={1.0}>General (100%)</option>
                   <option value={0.5}>North-East / Women (50%)</option>
@@ -236,7 +236,7 @@ export const RulesExplorerView: React.FC = () => {
               </div>
             </div>
 
-            <div className="mt-4 p-3 bg-paper-subtle rounded border border-rule flex items-center justify-between text-xs">
+            <div className="mt-4 p-3 bg-paper-2 rounded-xs border border-rule flex items-center justify-between text-xs">
               <span className="text-graphite">Calculated Statutory Security Deposit:</span>
               <span className="text-base font-bold font-mono text-ink">
                 {formatRupees(computedRequirement)}

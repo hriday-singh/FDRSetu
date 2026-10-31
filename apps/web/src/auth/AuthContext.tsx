@@ -29,36 +29,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     async function initAuth() {
       try {
-        const token = api.getAccessToken()
-        if (token) {
-          const me = await api.getCurrentUser()
-          setUser(me)
-        } else {
-          // Attempt silent session recovery via cookie refresh
-          const restored = await api.request<{
-            access_token: string
-            user: {
-              id: number
-              name: string
-              email: string
-              role: string
-              unit: string | null
-              institution_id: number | null
-            }
-          }>('/auth/refresh', { method: 'POST', credentials: 'include' }).catch(() => null)
-
-          if (restored?.access_token) {
-            api.setAccessToken(restored.access_token)
-            setUser({
-              id: restored.user.id,
-              name: restored.user.name,
-              email: restored.user.email,
-              role: restored.user.role as Role,
-              unit: restored.user.unit,
-              institutionId: restored.user.institution_id,
-            })
-          }
-        }
+        // No token after a reload: /auth/me 401s once and the client's shared, de-duplicated
+        // cookie refresh recovers it. A direct /auth/refresh here raced under StrictMode and
+        // the rotated refresh token revoked the session.
+        setUser(await api.getCurrentUser())
       } catch {
         setUser(null)
       } finally {

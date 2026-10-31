@@ -29,3 +29,5 @@ The interface adheres to an uncluttered, document-style aesthetic:
 | [06_INSTITUTIONS_AND_CALENDAR.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/06_INSTITUTIONS_AND_CALENDAR.md) | Profile records and alert scheduling | `/institutions/:id`, `/calendar` |
 | [07_RELEASE_AND_REFUND_DESK.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/07_RELEASE_AND_REFUND_DESK.md) | Release applications and multi-unit clearance | `/release/new`, `/release-desk` |
 | [08_ADMIN_AND_TEST_LAB.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/08_ADMIN_AND_TEST_LAB.md) | Rule management, bank keys, and synthetic lab | `/rules`, `/admin/*`, `/test-lab` |
+| [API_GUIDE_FOR_DESIGNERS.md](API_GUIDE_FOR_DESIGNERS.md) | Roles, status vocabularies, data formatting, screen-to-endpoint map, required states | All views |
+| [API_REFERENCE.md](API_REFERENCE.md) | Generated endpoint and schema reference with raw OpenAPI JSON per schema | All views |

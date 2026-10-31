@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { UploadCloud, FileCheck, ArrowRight, AlertCircle } from 'lucide-react'
+import { UploadCloud, FileCheck, AlertCircle } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
 import { api } from '@/api/client'
 import type { Instrument } from '@/api/types'
@@ -129,7 +129,7 @@ export const ReleaseNewView: React.FC = () => {
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="pb-3 border-b border-rule">
         <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-          Request Security Deposit Release
+          Request security deposit release
         </h1>
         <p className="text-xs text-muted mt-0.5">
           Statutory release and refund application per AICTE Approval Process Handbook Clause 6.46
@@ -285,8 +285,7 @@ export const ReleaseNewView: React.FC = () => {
             disabled={submitting}
             className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-accent-ink bg-accent hover:opacity-90 rounded-input shadow-key-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {submitting ? 'Submitting…' : 'Submit Release Application'}
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            {submitting ? 'Submitting…' : 'Submit release application'}
           </button>
         </div>
       </form>

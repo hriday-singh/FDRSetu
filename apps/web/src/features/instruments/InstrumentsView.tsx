@@ -58,7 +58,7 @@ export const InstrumentsView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-rule gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-            Master Instrument Directory
+            Master instrument directory
           </h1>
           <p className="text-xs text-muted mt-0.5">
             Definitive central register of every security deposit and guarantee instrument

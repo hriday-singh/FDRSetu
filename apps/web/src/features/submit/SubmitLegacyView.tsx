@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { UploadCloud, ArrowRight, AlertCircle, FileCheck } from 'lucide-react'
+import { UploadCloud, AlertCircle, FileCheck } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
 import { api } from '@/api/client'
 import { RupeeInput } from '@/components/ui/RupeeInput'
@@ -97,7 +97,7 @@ export const SubmitLegacyView: React.FC = () => {
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="pb-3 border-b border-rule">
         <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-          Submit Legacy Fixed Deposit Receipt (FDR)
+          Submit legacy fixed deposit receipt (FDR)
         </h1>
         <p className="text-xs text-muted mt-0.5">
           For physical term deposits issued by commercial banks with joint lien to Member Secretary AICTE
@@ -281,8 +281,7 @@ export const SubmitLegacyView: React.FC = () => {
             disabled={isSubmitting}
             className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-accent-ink bg-accent hover:opacity-90 rounded-input shadow-key-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {isSubmitting ? 'Registering Instrument…' : 'Register Legacy FDR'}
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            {isSubmitting ? 'Registering instrument…' : 'Register legacy FDR'}
           </button>
         </div>
       </form>

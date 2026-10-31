@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { Link2, ArrowRight, UploadCloud } from 'lucide-react'
+import { Link2, UploadCloud } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
 import { api } from '@/api/client'
 import { RupeeInput } from '@/components/ui/RupeeInput'
@@ -56,7 +56,7 @@ export const SubmitRenewalView: React.FC = () => {
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="pb-3 border-b border-rule">
         <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-          Renew or Replace Statutory Deposit
+          Renew or replace statutory deposit
         </h1>
         <p className="text-xs text-muted mt-0.5">
           Link renewal instrument to preserve continuous statutory deposit coverage without gaps
@@ -179,8 +179,7 @@ export const SubmitRenewalView: React.FC = () => {
             disabled={isSubmitting}
             className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-accent-ink bg-accent hover:opacity-90 rounded-input shadow-key-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {isSubmitting ? 'Linking…' : 'Submit Renewal Record'}
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            {isSubmitting ? 'Linking…' : 'Submit renewal record'}
           </button>
         </div>
       </form>

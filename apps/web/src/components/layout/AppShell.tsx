@@ -64,7 +64,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-1 rounded text-ink-2 hover:text-ink hover:bg-paper-2 active:bg-paper-3 focus-visible:outline-2 focus-visible:outline-accent md:hidden transition-colors"
+            className="p-1 rounded-xs text-ink-2 hover:text-ink hover:bg-paper-2 active:bg-paper-3 focus-visible:outline-2 focus-visible:outline-accent md:hidden transition-colors"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
@@ -72,9 +72,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
           <Link
             to="/"
-            className="flex items-center gap-2.5 rounded focus-visible:outline-2 focus-visible:outline-accent"
+            className="flex items-center gap-2.5 rounded-xs focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <div className="w-7 h-7 rounded bg-ink flex items-center justify-center text-paper shadow-key">
+            <div className="w-7 h-7 rounded-xs bg-ink flex items-center justify-center text-paper shadow-key">
               <Shield className="w-4 h-4" aria-hidden="true" />
             </div>
             <div>
@@ -102,7 +102,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             className="w-full text-xs outline-none bg-transparent placeholder:text-muted text-ink"
             aria-label="Search cases and instruments"
           />
-          <kbd className="text-[11px] font-mono border border-rule-2 px-1.5 py-0.5 rounded bg-paper-3 text-ink-2 shrink-0 select-none">
+          <kbd className="text-[11px] font-mono border border-rule-2 px-1.5 py-0.5 rounded-xs bg-paper-3 text-ink-2 shrink-0 select-none">
             Enter
           </kbd>
         </form>
@@ -111,7 +111,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="flex items-center gap-3">
           {/* SimBank Indicator */}
           <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-pill bg-simbank-bg border border-simbank-border text-simbank-fg text-xs font-mono-numbers">
-            <span className="w-2 h-2 rounded-full bg-accent motion-safe:animate-pulse" aria-hidden="true" />
             <span>SimBank Protocol (Port 8001)</span>
           </div>
 
@@ -121,7 +120,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <span className="text-xs font-semibold text-ink block leading-tight">
                 {user?.name ?? 'Guest User'}
               </span>
-              <span className="text-[11px] px-1.5 py-0.5 rounded bg-paper-3 text-ink-2 font-medium">
+              <span className="text-[11px] px-1.5 py-0.5 rounded-xs bg-paper-3 text-ink-2 font-medium">
                 {user?.role ?? 'None'}
               </span>
             </div>

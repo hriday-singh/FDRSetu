@@ -64,3 +64,6 @@ desktop.ini
 # --- Evaluation artifacts (local only) ---
 docs/loop/evaluations/
 simbank_cert_4.pdf
+
+# --- Hallmark design-run artifacts ---
+.hallmark/

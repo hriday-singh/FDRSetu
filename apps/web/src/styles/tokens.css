@@ -9,75 +9,81 @@
   --container: 1440px; --gutter: 24px; --gap-columns: 24px; --section-gap-s: 32px; --section-gap: 48px; --section-gap-l: 64px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
 
-  /* Cobalt Theme Surfaces */
-  --color-paper: oklch(98.6% 0.005 250);
-  --color-paper-2: oklch(96.5% 0.008 252);
-  --color-paper-3: oklch(93.5% 0.012 252);
+  /* Surfaces: warm monochrome (docs/frontend/01 §2) */
+  --color-canvas: #FBFBFA;
+  --color-paper: #FFFFFF;
+  --color-paper-2: #F7F6F3;
+  --color-paper-3: #F1F0EC;
 
-  /* Typography / Foregrounds */
-  --color-ink: oklch(21% 0.028 262);
-  --color-ink-2: oklch(34% 0.024 260);
-  --color-muted: oklch(44% 0.022 258);
+  /* Foregrounds (muted darkened from spec #888884 to hold WCAG AA on paper-2) */
+  --color-ink: #111111;
+  --color-ink-2: #555553;
+  --color-muted: #6B6A66;
 
   /* Borders and Dividers */
-  --color-rule: oklch(88% 0.010 252);
-  --color-rule-2: oklch(80% 0.015 252);
+  --color-rule: #EAEAEA;
+  --color-rule-2: #D6D6D4;
 
   /* Graphite */
-  --color-graphite: oklch(21% 0.024 262);
-  --color-graphite-2: oklch(26.5% 0.026 262);
-  --color-graphite-ink: oklch(93% 0.010 250);
-  --color-graphite-muted: oklch(69% 0.022 256);
+  --color-graphite: #111111;
+  --color-graphite-2: #1F1F1E;
+  --color-graphite-ink: #F1F0EC;
+  --color-graphite-muted: #A3A29C;
 
-  /* Accents & Focus */
-  --color-accent: oklch(50% 0.20 258);
-  --color-accent-2: oklch(76% 0.13 254);
-  --color-accent-wash: oklch(95% 0.028 256);
-  --color-accent-ink: oklch(98.6% 0.005 250);
-  --color-focus: oklch(50% 0.20 258);
-  --color-accent-deep: oklch(43% 0.20 262);
-  --color-accent-edge: oklch(39% 0.16 260);
+  /* Primary is off-black; accents stay monochrome */
+  --color-accent: #111111;
+  --color-accent-2: #D6D6D4;
+  --color-accent-wash: #E8E7E3;
+  --color-accent-ink: #FFFFFF;
+  --color-focus: #111111;
+  --color-accent-deep: #2B2B29;
+  --color-accent-edge: #1A1A18;
+  --color-field: #8F8E89;
 
-  /* Semantic Status Tokens (Contrast > 4.5:1 against respective badges and white) */
-  --color-error: oklch(52% 0.19 27);
-  --color-error-bg: oklch(96.5% 0.025 27);
-  --color-error-fg: oklch(38% 0.18 27);
-  --color-error-border: oklch(86% 0.06 27);
+  /* Semantic muted pastels (spec badge tokens) */
+  --color-error: #B42318;
+  --color-error-bg: #FDEBEC;
+  --color-error-fg: #942927;
+  --color-error-border: #F3C6C8;
 
-  --color-success: oklch(48% 0.13 150);
-  --color-success-bg: oklch(96.5% 0.025 150);
-  --color-success-fg: oklch(34% 0.13 150);
-  --color-success-border: oklch(84% 0.06 150);
+  --color-success: #3D7A43;
+  --color-success-bg: #EDF3EC;
+  --color-success-fg: #2E5A32;
+  --color-success-border: #CFE0CD;
 
-  --color-warning: oklch(65% 0.16 80);
-  --color-warning-bg: oklch(97% 0.035 85);
-  --color-warning-fg: oklch(40% 0.15 75);
-  --color-warning-border: oklch(85% 0.07 85);
+  --color-warning: #A86F00;
+  --color-warning-bg: #FBF3DB;
+  --color-warning-fg: #8C5E00;
+  --color-warning-border: #EEDDA6;
 
-  --color-info: oklch(50% 0.18 255);
-  --color-info-bg: oklch(96.5% 0.025 255);
-  --color-info-fg: oklch(36% 0.16 255);
-  --color-info-border: oklch(86% 0.06 255);
+  --color-info: #2F7BB5;
+  --color-info-bg: #E1F3FE;
+  --color-info-fg: #1B5D8A;
+  --color-info-border: #B8DDF5;
 
-  --color-simbank-bg: oklch(96% 0.03 260);
-  --color-simbank-fg: oklch(35% 0.16 260);
-  --color-simbank-border: oklch(86% 0.06 260);
+  --color-simbank-bg: #EFF6FF;
+  --color-simbank-fg: #1E40AF;
+  --color-simbank-border: #BFDBFE;
 
   /* Fonts */
-  --font-display: "Familjen Grotesk", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", system-ui, sans-serif;
-  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Geist", "Geist Sans", "Helvetica Neue", system-ui, sans-serif;
+  --font-body: "Geist", "Geist Sans", "Helvetica Neue", system-ui, sans-serif;
+  --font-outlier: "Geist Mono", "SF Mono", ui-monospace, monospace;
+  --font-mono: "Geist Mono", "SF Mono", ui-monospace, monospace;
 
-  /* Shapes */
+  /* Radii (spec scale; card/input are the named roles) */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
   --radius-card: 8px;
   --radius-input: 6px;
-  --radius-pill: 999px;
+  --radius-pill: 9999px;
 
   --rule-hair: 1px;
-  --shadow-card: 0 1px 2px oklch(21% 0.028 262 / 0.06);
-  --shadow-key: 0 2px 0 0 oklch(80% 0.016 254), 0 4px 6px -2px oklch(21% 0.028 262 / 0.15);
-  --shadow-key-accent: 0 2px 0 0 oklch(39% 0.16 260), 0 4px 6px -2px oklch(30% 0.12 260 / 0.25);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-key: 0 1px 0 0 rgba(0, 0, 0, 0.04);
+  --shadow-key-accent: 0 1px 0 0 #1A1A18;
 
   --tracking-display: -0.02em;
   --display-weight: 600;

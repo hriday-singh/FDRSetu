@@ -88,7 +88,7 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
       </div>
 
       {/* Viewport Canvas Area */}
-      <div className="relative flex-1 bg-paper-3/40 overflow-auto p-4 flex items-center justify-center">
+      <div className="relative flex-1 bg-paper-3/40 overflow-auto p-4 flex items-start justify-center">
         <div
           className="relative bg-paper shadow-card rounded-card border border-rule-2 transition-transform origin-top overflow-hidden"
           style={{
@@ -105,11 +105,11 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
             />
           ) : (
             /* Render Structured Document Content when direct rasterization is not available */
-            <div className="p-6 text-ink select-none flex flex-col justify-between h-full font-serif text-[13px] leading-relaxed">
+            <div className="p-6 text-ink select-none flex flex-col justify-between h-full font-body text-[13px] leading-relaxed">
               <div>
                 <div className="flex items-center justify-between pb-3 border-b-2 border-ink">
                   <div>
-                    <h4 className="text-base font-bold tracking-tight uppercase font-sans text-ink">
+                    <h4 className="text-base font-semibold font-sans text-ink">
                       Simulated Deposit Certificate
                     </h4>
                     <p className="text-xs font-sans text-muted">
@@ -117,7 +117,7 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-mono-numbers text-muted uppercase block">
+                    <span className="text-xs font-mono-numbers text-muted block">
                       Fixed Deposit Receipt
                     </span>
                     <span className="text-xs font-mono-numbers font-bold text-ink">
@@ -136,7 +136,7 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
                       key={b.id}
                       onClick={() => onBoxSelect(b.id)}
                       className={cn(
-                        'flex justify-between border-b border-rule pb-1 px-1.5 py-1 rounded cursor-pointer transition-colors',
+                        'flex justify-between border-b border-rule pb-1 px-1.5 py-1 rounded-xs cursor-pointer transition-colors',
                         b.id === activeBoxId ? 'bg-accent-wash border-accent' : 'hover:bg-paper-2'
                       )}
                     >
@@ -149,7 +149,7 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
                 </div>
               </div>
 
-              <div className="mt-6 pt-3 border-t border-rule text-center text-[10px] text-muted font-mono">
+              <div className="mt-6 pt-3 border-t border-rule text-center text-[11px] text-muted font-mono">
                 Cryptographically Sealed Document · Ed25519 Verified
               </div>
             </div>

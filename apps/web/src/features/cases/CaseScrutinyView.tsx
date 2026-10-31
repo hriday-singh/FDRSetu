@@ -417,7 +417,7 @@ export const CaseScrutinyView: React.FC = () => {
                             ? 'bg-success-bg text-success-fg border-success-border'
                             : 'bg-warning-bg text-warning-fg border-warning-border'
                         }`}>
-                          {chk.outcome.toUpperCase()}
+                          {chk.outcome}
                         </span>
                       </div>
                       <div className="text-xs text-muted mb-1.5">
@@ -460,7 +460,7 @@ export const CaseScrutinyView: React.FC = () => {
                         </div>
                         <p className="text-xs text-muted mb-2">State: {clause.state} · Page: {clause.page || 1}</p>
                         {clause.quoted_text && (
-                          <blockquote className="p-2 bg-paper-2 border-l-2 border-ink text-xs text-ink-2 italic rounded-r-input">
+                          <blockquote className="p-2 bg-paper-2 border-l-2 border-ink text-xs text-ink-2 rounded-r-input">
                             "{clause.quoted_text}"
                           </blockquote>
                         )}
@@ -475,7 +475,7 @@ export const CaseScrutinyView: React.FC = () => {
             {activeTab === 'seal' && (
               <div className="space-y-3">
                 {caseData.seal_checks.length > 0 ? (
-                  <div className="p-4 rounded border border-simbank-border bg-simbank-bg text-xs space-y-3">
+                  <div className="p-4 rounded-xs border border-simbank-border bg-simbank-bg text-xs space-y-3">
                     <div className="flex items-center gap-2 text-simbank-fg font-semibold">
                       <Key className="w-4 h-4 text-accent" aria-hidden="true" />
                       <span>SimBank Cryptographic Certificate</span>
@@ -527,7 +527,7 @@ export const CaseScrutinyView: React.FC = () => {
                 <span className="text-xs text-muted font-medium">Scrutiny Status:</span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill bg-paper border border-rule text-xs font-semibold text-ink">
                   <CheckCircle2 className="w-3.5 h-3.5 text-accent" />
-                  Decision Recorded: {inst.decision_status.toUpperCase()}
+                  Decision recorded: {inst.decision_status}
                 </span>
               </div>
             ) : (

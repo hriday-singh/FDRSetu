@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { UploadCloud, FileCheck, ArrowRight } from 'lucide-react'
+import { UploadCloud, FileCheck } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
 import { api } from '@/api/client'
 import { RupeeInput } from '@/components/ui/RupeeInput'
@@ -105,7 +105,7 @@ export const SubmitOnlineView: React.FC = () => {
       {/* Title */}
       <div className="pb-3 border-b border-rule">
         <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-          Submit Statutory Deposit (Online Payment Route)
+          Submit statutory deposit (online payment)
         </h1>
         <p className="text-xs text-muted mt-0.5">
           For technical institutions remitting security deposits via RTGS or NEFT to AICTE account
@@ -281,8 +281,7 @@ export const SubmitOnlineView: React.FC = () => {
             disabled={isSubmitting}
             className="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-medium text-accent-ink bg-accent hover:opacity-90 rounded-input shadow-key-accent transition-colors focus-visible:outline-2 focus-visible:outline-accent"
           >
-            {isSubmitting ? 'Registering…' : 'Register Deposit Record'}
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            {isSubmitting ? 'Registering…' : 'Register deposit record'}
           </button>
         </div>
       </form>

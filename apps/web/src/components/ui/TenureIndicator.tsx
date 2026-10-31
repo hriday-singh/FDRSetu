@@ -92,7 +92,7 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
         </div>
 
         {/* Bottom micro legend */}
-        <div className="flex justify-between text-xs font-mono-numbers text-muted">
+        <div className="flex justify-between gap-3 text-xs font-mono-numbers text-muted">
           <span>{formatDate(issueDate)}</span>
           <span>{percentServed}% of {tenureYears}y served</span>
         </div>
@@ -136,7 +136,7 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
             )}
           />
         </div>
-        <div className="flex justify-between text-xs font-mono-numbers text-muted">
+        <div className="flex justify-between gap-3 text-xs font-mono-numbers text-muted">
           <span>Issue date: {formatDate(issueDate)}</span>
           <span>Maturity date: {formatDate(maturityDate)}</span>
         </div>

@@ -1,6 +1,14 @@
 [
  {
   "mode": "redesign",
+  "depth": "restyle",
+  "scope": "app",
+  "theme": "brand (docs/frontend/01 warm monochrome)",
+  "prompt": "Quick pass: align FDRSetu workbench with design spec 01 and patch inconsistencies",
+  "date": "2026-10-31"
+ },
+ {
+  "mode": "redesign",
   "depth": "full",
   "scope": "app",
   "theme": "Cobalt",

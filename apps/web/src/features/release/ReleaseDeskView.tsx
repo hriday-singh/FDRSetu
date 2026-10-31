@@ -199,7 +199,7 @@ export const ReleaseDeskView: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-              Statutory Release Desk: Release Case #{rc.id}
+              Release desk: case #{rc.id}
             </h1>
             <StatusPill status={rc.status} />
           </div>

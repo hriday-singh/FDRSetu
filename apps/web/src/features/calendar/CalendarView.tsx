@@ -75,7 +75,7 @@ export const CalendarView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-rule gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-            Maturity Surveillance and Alert Centre
+            Maturity surveillance and alert centre
           </h1>
           <p className="text-xs text-muted mt-0.5">
             Automated surveillance of statutory deposit expiries across statutory notification windows (Clause 1.4)
@@ -207,8 +207,8 @@ export const CalendarView: React.FC = () => {
         <Card className="bg-paper p-4 space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-rule">
             <Clock className="w-4 h-4 text-warning" />
-            <h3 className="text-xs font-bold text-ink uppercase tracking-wide">
-              Recent Automated Surveillance Alerts ({alerts.length})
+            <h3 className="text-sm font-semibold text-ink">
+              Recent surveillance alerts ({alerts.length})
             </h3>
           </div>
           <div className="divide-y divide-rule text-xs">
