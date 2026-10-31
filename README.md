@@ -152,7 +152,26 @@ flowchart LR
 
 ## Run
 
-Backend (steps 1-7 of PLAN.md section 15) is built. Web is not started yet.
+### Quick start (Windows PowerShell)
+
+Needs [uv](https://docs.astral.sh/uv/) and Node.js 20+ on PATH.
+
+```
+.\setup.ps1     # once: uv sync, npm install, .env files with fresh secrets, migrations, seed data
+.\launch.ps1    # every time: SimBank, API, worker and web, each in its own window
+```
+
+`setup.ps1` is safe to re-run. It keeps existing `.env` files and prints the synthetic users' password on first seed. It applies migrations, so skip it and use the manual steps below if you want to apply them yourself. Close a window to stop that part.
+
+If PowerShell blocks the scripts, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+
+| Part | URL |
+|---|---|
+| Web | http://localhost:5173 |
+| API | http://localhost:8000/docs |
+| SimBank | http://localhost:8001/docs |
+
+### Manual
 
 ```
 uv sync --all-packages --all-groups          # once, from the repo root
