@@ -133,7 +133,9 @@ Ceiling: one worker handles jobs in sequence. Run more worker processes if the q
 
 ```python
 def canonical(obj: dict) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(
+        "utf-8"
+    )
 ```
 
 - `sign(obj, private_key, key_id)` adds `key_id`, signs `canonical(obj without signature)`, adds base64 `signature`.

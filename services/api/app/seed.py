@@ -144,7 +144,7 @@ def _register_aicte_key_with_simbank() -> None:
         else:
             print(f"SimBank key registration replied with status {resp.status_code}.")
     except Exception as exc:
-        print(f"SimBank not reachable to register AICTE key ({exc}); register later via SimBank admin.")
+        print(f"SimBank not reachable ({exc}); register key later via SimBank admin.")
 
 
 if __name__ == "__main__":

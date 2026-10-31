@@ -1,0 +1,84 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+
+  --container: 1440px; --gutter: 24px; --gap-columns: 24px; --section-gap-s: 32px; --section-gap: 48px; --section-gap-l: 64px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* Cobalt Theme Surfaces */
+  --color-paper: oklch(98.6% 0.005 250);
+  --color-paper-2: oklch(96.5% 0.008 252);
+  --color-paper-3: oklch(93.5% 0.012 252);
+
+  /* Typography / Foregrounds */
+  --color-ink: oklch(21% 0.028 262);
+  --color-ink-2: oklch(34% 0.024 260);
+  --color-muted: oklch(44% 0.022 258);
+
+  /* Borders and Dividers */
+  --color-rule: oklch(88% 0.010 252);
+  --color-rule-2: oklch(80% 0.015 252);
+
+  /* Graphite */
+  --color-graphite: oklch(21% 0.024 262);
+  --color-graphite-2: oklch(26.5% 0.026 262);
+  --color-graphite-ink: oklch(93% 0.010 250);
+  --color-graphite-muted: oklch(69% 0.022 256);
+
+  /* Accents & Focus */
+  --color-accent: oklch(50% 0.20 258);
+  --color-accent-2: oklch(76% 0.13 254);
+  --color-accent-wash: oklch(95% 0.028 256);
+  --color-accent-ink: oklch(98.6% 0.005 250);
+  --color-focus: oklch(50% 0.20 258);
+  --color-accent-deep: oklch(43% 0.20 262);
+  --color-accent-edge: oklch(39% 0.16 260);
+
+  /* Semantic Status Tokens (Contrast > 4.5:1 against respective badges and white) */
+  --color-error: oklch(52% 0.19 27);
+  --color-error-bg: oklch(96.5% 0.025 27);
+  --color-error-fg: oklch(38% 0.18 27);
+  --color-error-border: oklch(86% 0.06 27);
+
+  --color-success: oklch(48% 0.13 150);
+  --color-success-bg: oklch(96.5% 0.025 150);
+  --color-success-fg: oklch(34% 0.13 150);
+  --color-success-border: oklch(84% 0.06 150);
+
+  --color-warning: oklch(65% 0.16 80);
+  --color-warning-bg: oklch(97% 0.035 85);
+  --color-warning-fg: oklch(40% 0.15 75);
+  --color-warning-border: oklch(85% 0.07 85);
+
+  --color-info: oklch(50% 0.18 255);
+  --color-info-bg: oklch(96.5% 0.025 255);
+  --color-info-fg: oklch(36% 0.16 255);
+  --color-info-border: oklch(86% 0.06 255);
+
+  --color-simbank-bg: oklch(96% 0.03 260);
+  --color-simbank-fg: oklch(35% 0.16 260);
+  --color-simbank-border: oklch(86% 0.06 260);
+
+  /* Fonts */
+  --font-display: "Familjen Grotesk", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-outlier: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Shapes */
+  --radius-card: 8px;
+  --radius-input: 6px;
+  --radius-pill: 999px;
+
+  --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(21% 0.028 262 / 0.06);
+  --shadow-key: 0 2px 0 0 oklch(80% 0.016 254), 0 4px 6px -2px oklch(21% 0.028 262 / 0.15);
+  --shadow-key-accent: 0 2px 0 0 oklch(39% 0.16 260), 0 4px 6px -2px oklch(30% 0.12 260 / 0.25);
+
+  --tracking-display: -0.02em;
+  --display-weight: 600;
+}

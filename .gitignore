@@ -60,3 +60,7 @@ desktop.ini
 
 # --- Office lock files ---
 ~$*
+
+# --- Evaluation artifacts (local only) ---
+docs/loop/evaluations/
+simbank_cert_4.pdf

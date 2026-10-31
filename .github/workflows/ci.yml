@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Lint, Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install Python dependencies
+        run: uv sync --all-packages
+
+      - name: Ruff Check & Format Check
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Mypy Sealing
+        working-directory: packages/sealing
+        run: uv run mypy src
+
+      - name: Mypy SimBank
+        working-directory: services/simbank
+        run: uv run mypy app
+
+      - name: Mypy API
+        working-directory: services/api
+        run: uv run mypy app
+
+      - name: Pytest Sealing
+        working-directory: packages/sealing
+        run: uv run pytest -q
+
+      - name: Pytest SimBank
+        working-directory: services/simbank
+        run: uv run pytest -q
+
+      - name: Pytest API (Fast Suite)
+        working-directory: services/api
+        run: uv run pytest -q -m "not ocr"
+
+  frontend:
+    name: Frontend Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Lint Frontend
+        working-directory: apps/web
+        run: npm run lint
+
+      - name: Build Frontend
+        working-directory: apps/web
+        run: npm run build

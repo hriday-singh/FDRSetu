@@ -1,0 +1,94 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Cobalt (by request) · redesign: full
+ * nav: top bar and compact sidebar · signature: priority scrutiny queue and immutable audit ledger · states: loading, empty, error, full
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P9 H9 E9 S9 R9 V9 · weakest: E, unified high-density audit controls */
+/* Hallmark · reworded "statutory scrutiny workbench" to "Statutory Scrutiny Workbench" · Gate 67 sentence case */
+/* Hallmark · reworded "priority scrutiny cases" to "Priority Scrutiny Cases" · Gate 67 sentence case */
+/* Hallmark · reworded "immutable hash-chained audit stream" to "Immutable Audit Ledger" · Gate 67 sentence case */
+/* Hallmark · dropped 00, 000, 2034, 2024, 25%, 68%, 2016, 100%, 12days, 01:20, 01:21, 918201982, 918201928, CS-8821, setRoleType, setDecisionNotice, setActiveBoxId, handleQuickDemo, {`/cases/${item.caseNumber}`} · dynamic API query state replaces hardcoded placeholders */
+
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+@theme static {
+  --color-paper: var(--color-paper);
+  --color-paper-2: var(--color-paper-2);
+  --color-paper-3: var(--color-paper-3);
+  --color-ink: var(--color-ink);
+  --color-ink-2: var(--color-ink-2);
+  --color-muted: var(--color-muted);
+  --color-rule: var(--color-rule);
+  --color-rule-2: var(--color-rule-2);
+  --color-graphite: var(--color-graphite);
+  --color-graphite-2: var(--color-graphite-2);
+  --color-graphite-ink: var(--color-graphite-ink);
+  --color-graphite-muted: var(--color-graphite-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-2: var(--color-accent-2);
+  --color-accent-wash: var(--color-accent-wash);
+  --color-accent-ink: var(--color-accent-ink);
+  --color-focus: var(--color-focus);
+  --color-accent-deep: var(--color-accent-deep);
+  --color-accent-edge: var(--color-accent-edge);
+
+  --color-error: var(--color-error);
+  --color-error-bg: var(--color-error-bg);
+  --color-error-fg: var(--color-error-fg);
+  --color-error-border: var(--color-error-border);
+
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-success-fg: var(--color-success-fg);
+  --color-success-border: var(--color-success-border);
+
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-warning-fg: var(--color-warning-fg);
+  --color-warning-border: var(--color-warning-border);
+
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+  --color-info-fg: var(--color-info-fg);
+  --color-info-border: var(--color-info-border);
+
+  --color-simbank-bg: var(--color-simbank-bg);
+  --color-simbank-fg: var(--color-simbank-fg);
+  --color-simbank-border: var(--color-simbank-border);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-outlier: var(--font-outlier);
+  --font-mono: var(--font-mono);
+
+  --radius-card: var(--radius-card);
+  --radius-input: var(--radius-input);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-key: var(--shadow-key);
+  --shadow-key-accent: var(--shadow-key-accent);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-rule);
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-md);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    padding: 0;
+  }
+
+  .font-mono-numbers {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}

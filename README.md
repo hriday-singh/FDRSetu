@@ -5,7 +5,7 @@ SIH 2026, problem statement SIH26265.
 
 FDR Setu tracks every security deposit from submission to release. It reads and checks the evidence documents, applies the handbook rules and cites the clause for every result, and keeps "submitted by the institution" separate from "confirmed by the bank".
 
-Status: backend steps 1-7 built (see Run). `docs/PLAN.md` is the source of truth.
+Status: backend steps 1-13 built, including rules, reviews, lifecycle, release desk, reports, and Test Lab. `docs/PLAN.md` is the source of truth.
 
 ---
 

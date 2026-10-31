@@ -1,55 +1,59 @@
-"""Test pipeline discrepancy detection against injected synthetic inconsistencies (PLAN 13)."""
+"""Injected inconsistencies (tools/records.py) through the real pipeline, plus false flags on a
+clean record. Synthetic data only."""
 
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from tools.records import INJECTIONS, Injection
 
 from app.jobs.worker import drain
 from tests import synthetic as syn
-from tests.conftest import auth, fdr_body, submit, upload
-from tools.records import INJECTIONS, Injection
+from tests.conftest import auth, submit, upload
+from tests.test_review import GOOD_LETTER
+
+# Flags a clean, sealed, fully documented record may still carry (advisory, not injected).
+CLEAN_ALLOWED: set[str] = set()
 
 
-def _case(client: TestClient, iid: int) -> dict[str, Any]:
-    r = client.get(f"/api/v1/cases/{iid}", headers=auth(client, "scrutiny"))
-    assert r.status_code == 200, r.text
-    return dict(r.json())
-
-
-def _flags(case: dict[str, Any]) -> set[str]:
+def _flags(client: TestClient, iid: int) -> set[str]:
+    case = client.get(f"/api/v1/cases/{iid}", headers=auth(client, "scrutiny")).json()
     return {c["rule_id"] for c in case["checks"] if c["severity"] != "info"}
 
 
-@pytest.mark.parametrize("inj", INJECTIONS, ids=lambda inj: inj.name)
-def test_injected_inconsistencies(inj: Injection, client: TestClient, bank: syn.FakeBank) -> None:
+def _run(client: TestClient, bank: syn.FakeBank, inj: Injection) -> set[str]:
     cert = bank.add(syn.certificate())
-    qr = syn.token(cert) if inj.sealed else None
-    pdf = syn.advice_pdf(cert, qr=qr, **inj.printed)
-
+    pdf = syn.advice_pdf(cert, qr=syn.token(cert) if inj.sealed else None, **inj.printed)
     iid = submit(client, pdf, **inj.typed)
-    case = _case(client, iid)
-    flags = _flags(case)
+    upload(client, iid, syn.text_pdf(GOOD_LETTER), "bank_letter", "letter.pdf")
+    drain()
+    return _flags(client, iid)
 
-    assert inj.expect <= flags, f"Injection '{inj.name}' missing expected flags: {inj.expect - flags}"
+
+def test_clean_record_has_no_flags(client: TestClient, bank: syn.FakeBank) -> None:
+    assert _run(client, bank, Injection("clean")) <= CLEAN_ALLOWED
 
 
-def test_duplicate_submission_cross_institution(client: TestClient, bank: syn.FakeBank) -> None:
+@pytest.mark.parametrize("inj", INJECTIONS, ids=[i.name for i in INJECTIONS])
+def test_injection_detected(client: TestClient, bank: syn.FakeBank, inj: Injection) -> None:
+    flags = _run(client, bank, inj)
+    assert inj.expect <= flags, (inj.name, sorted(flags))
+
+
+def test_reused_number_and_rescan(client: TestClient, bank: syn.FakeBank) -> None:
     cert = bank.add(syn.certificate())
     pdf = syn.advice_pdf(cert, qr=syn.token(cert))
-
-    iid_a = submit(client, pdf)
-    case_a = _case(client, iid_a)
-    assert "structured_key_other_institution" not in _flags(case_a)
-
-    # Institution B submits the exact same FDR number, bank and IFSC
-    body_b = fdr_body(number=cert["fd_number"], bank="SimBank (Simulated)", ifsc="SIMB0123456")
-    r = client.post("/api/v1/instruments", json=body_b, headers=auth(client, "inst_user_b"))
-    assert r.status_code == 201, r.text
-    iid_b = int(r.json()["id"])
-    upload(client, iid_b, pdf, "fdr_advice", "fdr_b.pdf", user="inst_user_b")
+    first = submit(client, pdf)
+    b = auth(client, "inst_user_b")
+    body: dict[str, Any] = {
+        "route": "legacy_fdr", "bank": "SimBank (Simulated)", "ifsc": "SIMB0123456",
+        "number": "SB0000012345", "holders": ["Beta Society", "AICTE"], "principal": 35 * syn.LAKH,
+        "issue_date": "2024-07-01", "maturity_date": "2034-07-01", "rate": "7.00",
+        "lien_beneficiary": "AICTE", "lien_amount": 35 * syn.LAKH,
+    }  # fmt: skip
+    other = client.post("/api/v1/instruments", json=body, headers=b).json()["id"]
+    upload(client, other, pdf, "fdr_advice", user="inst_user_b")  # same file, same number
     drain()
-
-    case_b = _case(client, iid_b)
-    flags_b = _flags(case_b)
-    assert {"structured_key_other_institution", "duplicate_sha256"} <= flags_b
+    flags = _flags(client, other)
+    assert "structured_key_other_institution" in flags and "duplicate_sha256" in flags
+    assert first != other
