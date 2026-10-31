@@ -70,21 +70,54 @@ export function amountInWords(num: number | null | undefined): string {
   return `Rupees ${str.trim()} Only`
 }
 
+/** Date-only strings ("2026-10-30") are read as local dates so no timezone shifts the day. */
+function parseDate(iso: string): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(iso)
+}
+
 /**
- * Format ISO date string into Indian standard date string.
- * Example: "2026-10-31" -> "31 Oct 2026"
+ * The one date format shown to people.
+ * Example: "2026-10-30" -> "30 October 2026"
  */
 export function formatDate(isoDate: string | null | undefined): string {
   if (!isoDate) return '-'
-  try {
-    const d = new Date(isoDate)
-    if (isNaN(d.getTime())) return isoDate
-    return new Intl.DateTimeFormat('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(d)
-  } catch {
-    return isoDate
-  }
+  const d = parseDate(isoDate)
+  if (isNaN(d.getTime())) return isoDate
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(d)
+}
+
+// Fields the server stores in paise; every other field is shown as read.
+const PAISE_FIELDS = new Set(['principal', 'lien_amount', 'maturity_value', 'amount_words', 'amount'])
+
+/** A value the server understood from a document, written for people: dates and money formatted. */
+export function formatFieldValue(field: string, value: string | null | undefined): string {
+  if (!value) return '-'
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDate(value)
+  if (PAISE_FIELDS.has(field) && /^\d+$/.test(value)) return formatPaiseToRupees(Number(value))
+  return value
+}
+
+/** Whole days from today until the date; negative when it has passed. */
+export function daysUntil(isoDate: string, today: Date = new Date()): number {
+  const d = parseDate(isoDate)
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  return Math.round((d.getTime() - start.getTime()) / 86_400_000)
+}
+
+function span(days: number): string {
+  if (days >= 730) return `${Math.round(days / 365)} years`
+  if (days >= 60) return `${Math.round(days / 30)} months`
+  return `${days} days`
+}
+
+/** "today", "in 12 days", "in 4 months", "in 7 years", "3 days ago". */
+export function relativeDays(isoDate: string | null | undefined, today: Date = new Date()): string {
+  if (!isoDate) return ''
+  const n = daysUntil(isoDate, today)
+  if (isNaN(n)) return ''
+  if (n === 0) return 'today'
+  if (n === 1) return 'tomorrow'
+  if (n === -1) return 'yesterday'
+  return n > 0 ? `in ${span(n)}` : `${span(-n)} ago`
 }

@@ -1,7 +1,6 @@
 """Step 9: lifecycle status, alert windows, renewal expectation, escalation, SimBank status."""
 
 from datetime import date
-from pathlib import Path
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -80,6 +79,7 @@ def test_sweep_raises_supersedes_escalates_and_resolves(
     assert alerts["renewal_due"].level == 3  # 45 days past due
     counts = client.get("/api/v1/dashboard/counts", headers=s).json()
     assert counts["matured"] == 1 and counts["open_alerts"] >= 3
+    assert counts["in_review"] == 0  # accepted deposits are never counted as being checked
 
     renewal = fdr_body(
         number="SB0000077777", issue_date="2034-07-01", maturity_date="2044-07-01",
@@ -135,11 +135,9 @@ def test_tampered_status_is_not_trusted(client: TestClient, bank: syn.FakeBank) 
     assert {a["kind"] for a in case["alerts"]} == {"bank_unverified"}
 
 
-def test_daily_schedule_and_backup(seed: dict[str, int]) -> None:
+def test_daily_schedule(seed: dict[str, int]) -> None:
     assert scheduler.schedule_daily() == list(scheduler.DAILY)
     assert scheduler.schedule_daily() == []
-    path = scheduler.backup_db()
-    assert path is not None and Path(path).stat().st_size > 0
 
 
 def test_settings_admin_only(client: TestClient, seed: dict[str, int]) -> None:

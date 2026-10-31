@@ -1,7 +1,9 @@
-"""Job runner. `python -m app.jobs.worker`. Claiming is one atomic UPDATE ... RETURNING, so more
-worker processes can run safely if the queue grows."""
+"""Background job runner. The API starts `run_forever` in a thread on startup (see app/main.py), so
+there is no separate worker process to launch. Claiming is one atomic UPDATE ... RETURNING, so a
+second runner can be added safely if the queue ever grows."""
 
 import logging
+import threading
 import time
 from collections.abc import Callable
 from datetime import timedelta
@@ -9,10 +11,8 @@ from typing import Any
 
 from sqlalchemy import select, update
 
-from app.config import get_settings
 from app.db import SessionLocal, utcnow
 from app.jobs import scheduler
-from app.log import setup_logging
 from app.models import Job
 from app.models.enums import JobStatus
 from app.services import checks, extraction, lab, lifecycle, release, seal
@@ -36,7 +36,6 @@ HANDLERS: dict[str, tuple[Handler, OnFailed | None]] = {
     "lifecycle_sweep": (lambda p: lifecycle.sweep(), None),
     "bank_status_sweep": (lambda p: lifecycle.bank_status_sweep(), None),
     "bank_status": (lambda p: lifecycle.bank_status(int(p["instrument_id"])), None),
-    "backup_db": (lambda p: scheduler.backup_db(), None),
     "lab_run": (lambda p: lab.run(int(p["lab_run_id"])), None),
     "send_release": (
         lambda p: release.send_release(int(p["release_case_id"])),
@@ -123,18 +122,19 @@ def drain(limit: int = 1000) -> int:
     return n
 
 
-def main() -> None:
-    setup_logging(get_settings().log_level)
-    log.info("worker started, requeued %d stuck jobs", requeue_stuck())
+def run_forever(stop: threading.Event) -> None:
+    """Run jobs until `stop` is set. Errors in one job never stop the loop."""
+    log.info("job runner started, requeued %d stuck jobs", requeue_stuck())
     next_schedule = 0.0
-    while True:
-        if time.monotonic() >= next_schedule:
-            if queued := scheduler.schedule_daily():
-                log.info("scheduled daily jobs: %s", ", ".join(queued))
-            next_schedule = time.monotonic() + SCHEDULE_EVERY
-        if not run_one():
-            time.sleep(1.0)
-
-
-if __name__ == "__main__":
-    main()
+    while not stop.is_set():
+        try:
+            if time.monotonic() >= next_schedule:
+                if queued := scheduler.schedule_daily():
+                    log.info("scheduled daily jobs: %s", ", ".join(queued))
+                next_schedule = time.monotonic() + SCHEDULE_EVERY
+            busy = run_one()
+        except Exception:
+            log.exception("job runner loop error")  # e.g. database briefly locked
+            busy = False
+        if not busy:
+            stop.wait(1.0)

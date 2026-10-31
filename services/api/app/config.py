@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     cookie_secure: bool = True
     aicte_signing_key_file: Path | None = None
     aicte_key_id: str = "aicte-1"
-    simbank_url: str = "http://localhost:8001"
+    simbank_url: str = "http://localhost:8000/simbank"  # SimBank is hosted by the API itself
     simbank_bank_id: str = "SIMBANK"
     web_origin: str = "http://localhost:5173"
     upload_max_mb: int = 20
@@ -25,8 +25,6 @@ class Settings(BaseSettings):
     ocr_langs: str = "en"  # Devanagari rec model not wired yet, see pipeline/ocr.py
     rate_limit_enabled: bool = True
     log_level: str = "INFO"
-    backup_dir: Path = Path("./backups")
-    backup_keep: int = 7
 
     # Pipeline thresholds (DESIGN DEFAULT, tuned on synthetic tests).
     critical_confidence_min: float = 0.85

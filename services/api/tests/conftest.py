@@ -16,8 +16,10 @@ os.environ.update(
         "JWT_SECRET": secrets.token_urlsafe(48),
         "RATE_LIMIT_ENABLED": "false",
         "COOKIE_SECURE": "false",
-        "BACKUP_DIR": str(_TMP / "backups"),
         "AICTE_SIGNING_KEY_FILE": str(_TMP / "aicte.pem"),
+        # SimBank is mounted inside the API; keep its files out of services/simbank too.
+        "SIMBANK_DATABASE_URL": f"sqlite:///{(_TMP / 'simbank.db').as_posix()}",
+        "SIMBANK_KEY_FILE": str(_TMP / "simbank.pem"),
     }
 )
 

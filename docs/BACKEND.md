@@ -1,6 +1,6 @@
 # Backend
 
-FDR Setu API, worker and SimBank. Python, FastAPI, SQLAlchemy, SQLite.
+FDR Setu API and SimBank. Python, FastAPI, SQLAlchemy, SQLite. One process: the API runs background jobs in a thread and hosts SimBank at `/simbank`.
 
 ---
 
@@ -16,7 +16,7 @@ FDR Setu API, worker and SimBank. Python, FastAPI, SQLAlchemy, SQLite.
 | Auth | PyJWT (HS256 access + refresh), argon2-cffi |
 | Crypto | `cryptography` (Ed25519 for seals and instructions, AES-GCM for the vault) |
 | Rate limiting | slowapi |
-| Scheduling | APScheduler, inside the worker process only |
+| Scheduling | The job table itself: the job thread queues each daily job once per day |
 | PDF read | PyMuPDF (text layer, render pages, metadata) |
 | PDF signature check | pyHanko (institution-signed PDFs, clause 1.4.3) |
 | PDF write | PyMuPDF (request letters, SimBank certificates), segno for QR images |
@@ -61,7 +61,7 @@ repositories/   SQLAlchemy queries, pagination, filters
 pipeline/       pure functions, no DB access
 storage/        vault encrypt/decrypt, file ids
 audit/          write(actor, action, entity, old, new, reason, rule_version)
-jobs/           worker loop, handlers, scheduler
+jobs/           background job loop (started by main.py), handlers, daily schedule
 rules/          JSON files + loader + tests
 ```
 
@@ -110,7 +110,7 @@ Validation errors use the same shape with `code: "VALIDATION_ERROR"` and field d
 
 ---
 
-## 6. Jobs and worker
+## 6. Background jobs
 
 No Redis, no Celery. A `job` table in SQLite.
 
@@ -119,13 +119,15 @@ job(id, kind, payload_json, status, attempts, run_after, locked_at, error, creat
 ```
 
 - API inserts a job in the same transaction as the upload.
-- Worker claims one job atomically: `UPDATE job SET status='running', locked_at=now WHERE id = (SELECT id FROM job WHERE status='queued' AND run_after <= now ORDER BY id LIMIT 1) RETURNING *`.
+- The job thread (`app/jobs/worker.py`, `run_forever`, started from the FastAPI lifespan in `app/main.py`) claims one job atomically: `UPDATE job SET status='running', locked_at=now WHERE id = (SELECT id FROM job WHERE status='queued' AND run_after <= now ORDER BY id LIMIT 1) RETURNING *`.
 - Failures retry with backoff up to 3 attempts, then status `failed` with the error shown on the case.
-- Stuck jobs (`running` with old `locked_at`) are requeued on worker start.
+- Stuck jobs (`running` with old `locked_at`) are requeued when the server starts.
 - Job kinds: `extract_document`, `run_checks`, `seal_check`, `bank_status`, `send_release`, `render_report`.
-- APScheduler in the worker runs: daily maturity alerts and escalation, daily SimBank status sweep, nightly backup.
+- Daily jobs: maturity alerts and escalation (`lifecycle_sweep`), bank status check (`bank_status_sweep`). Database backups are left to operations.
 
-Ceiling: one worker handles jobs in sequence. Run more worker processes if the queue grows; claiming is already safe.
+Ceiling: one thread handles jobs in sequence. If the queue grows, run a second API process or move `run_forever` into its own process; claiming is already safe.
+
+Tests do not start the thread (`TestClient` is used without `with`), and call `worker.drain()` to run queued jobs.
 
 ---
 
@@ -171,7 +173,7 @@ ACCESS_TOKEN_MINUTES=15
 REFRESH_TOKEN_DAYS=7
 AICTE_SIGNING_KEY_FILE=       # Ed25519 private key, outside the repo
 AICTE_KEY_ID=aicte-1
-SIMBANK_URL=http://localhost:8001
+SIMBANK_URL=http://localhost:8000/simbank   # SimBank is hosted by the API
 WEB_ORIGIN=http://localhost:5173
 UPLOAD_MAX_MB=20
 UPLOAD_MAX_PAGES=30

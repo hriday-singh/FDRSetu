@@ -8,6 +8,11 @@ from app.models.enums import LifecycleStatus, Severity
 MATURITY_PREFIX = "maturity_"
 
 
+def human_date(d: date) -> str:
+    """Dates shown to people: 30 October 2026, never 2026-10-30."""
+    return f"{d.day} {d:%B %Y}"
+
+
 @dataclass(frozen=True)
 class AlertSpec:
     kind: str
@@ -35,14 +40,17 @@ def maturity_alert(maturity: date, today: date, windows: list[int]) -> AlertSpec
     w = opened[0]
     if w == 0:
         return AlertSpec(
-            f"{MATURITY_PREFIX}0d", maturity, Severity.HIGH, f"Matures today ({maturity})"
+            f"{MATURITY_PREFIX}0d",
+            maturity,
+            Severity.HIGH,
+            f"Matures today ({human_date(maturity)})",
         )
     severity = Severity.MEDIUM if w <= 90 else Severity.LOW
     return AlertSpec(
         f"{MATURITY_PREFIX}{w}d",
         maturity - timedelta(days=w),
         severity,
-        f"Matures in {w} days or fewer ({maturity})",
+        f"Matures within {w} days, on {human_date(maturity)}",
     )
 
 
@@ -64,7 +72,7 @@ def follow_up_alerts(
                 "renewal_due",
                 maturity,
                 Severity.MEDIUM,
-                f"Renewal, replacement or release expected by {maturity}",
+                f"Renew, replace or release by {human_date(maturity)}",
             )
         )
     unclaimed_on = maturity + timedelta(days=unclaimed_after_days)
@@ -74,7 +82,7 @@ def follow_up_alerts(
                 "unclaimed",
                 unclaimed_on,
                 Severity.HIGH,
-                f"Matured on {maturity} and not renewed or claimed",
+                f"Matured on {human_date(maturity)} and not yet renewed or released",
             )
         )
     return out

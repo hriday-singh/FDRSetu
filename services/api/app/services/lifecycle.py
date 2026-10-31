@@ -202,13 +202,11 @@ def request_bank_status(session: Session, actor: User, instrument_id: int) -> Jo
 def _problems(status: dict[str, Any]) -> list[tuple[str, str]]:
     out = []
     if status.get("closed") or not status.get("active", False):
-        out.append(("bank_closed", "SimBank reports the deposit closed"))
+        out.append(("bank_closed", "Bank says the deposit is closed"))
     if not status.get("lien_active", False):
-        out.append(("bank_lien_lost", "SimBank reports the lien is no longer in place"))
+        out.append(("bank_lien_lost", "Bank says AICTE no longer holds a lien on the deposit"))
     if status.get("facility_taken"):
-        out.append(
-            ("bank_facility_taken", "SimBank reports a loan or facility against the deposit")
-        )
+        out.append(("bank_facility_taken", "Bank says a loan was taken against the deposit"))
     return out
 
 
@@ -243,7 +241,7 @@ def bank_status(instrument_id: int) -> None:
         if inst is None:
             return
         old = inst.confirmation_status
-        problems = [("bank_unverified", "SimBank status missing or its signature does not verify")]
+        problems = [("bank_unverified", "Could not confirm the deposit with the bank")]
         if status is not None:
             problems = _problems(status)
         as_of = date.fromisoformat(str(status["as_of"])[:10]) if status else utcnow().date()
@@ -268,7 +266,7 @@ def bank_status(instrument_id: int) -> None:
                 _raise_alert(
                     session,
                     inst.id,
-                    lifecycle.AlertSpec(kind, as_of, Severity.CRITICAL, message + " (simulator)"),
+                    lifecycle.AlertSpec(kind, as_of, Severity.CRITICAL, message),
                 )
         audit.write(
             session,
@@ -342,6 +340,12 @@ def dashboard_counts(session: Session, actor: User) -> dict[str, int]:
         str(status): count(Instrument.lifecycle_status == status) for status in LifecycleStatus
     }
     counts["pending"] = count(Instrument.decision_status == DecisionStatus.UNDECIDED)
+    # Not yet accepted, so no lifecycle status yet: still being checked by AICTE.
+    counts["in_review"] = count(
+        Instrument.lifecycle_status.is_(None),
+        Instrument.decision_status.not_in([DecisionStatus.REJECTED, DecisionStatus.RETURNED]),
+    )
+    counts["returned"] = count(Instrument.decision_status == DecisionStatus.RETURNED)
     counts["discrepancy"] = count(Instrument.confirmation_status == ConfirmationStatus.DISCREPANCY)
     open_alerts = scope_institution(
         select(func.count())

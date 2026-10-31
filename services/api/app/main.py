@@ -1,5 +1,7 @@
+import threading
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,9 +10,11 @@ from sqlalchemy import text
 from app.config import get_settings
 from app.db import SessionLocal
 from app.errors import install_handlers
+from app.jobs import worker
 from app.log import request_id_var, setup_logging
 from app.ratelimit import limiter
 from app.routers import admin, auth, cases, documents, lifecycle, records, release, reports
+from simbank.main import app as simbank_app
 
 
 def create_app() -> FastAPI:
@@ -19,7 +23,18 @@ def create_app() -> FastAPI:
         raise RuntimeError("JWT_SECRET must be set (32+ characters)")
     setup_logging(settings.log_level)
 
-    app = FastAPI(title="FDR Setu API", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        # Background jobs (document reading, checks, bank calls) run in this thread, so starting
+        # the API is all it takes. Tests skip it and call worker.drain() themselves.
+        stop = threading.Event()
+        runner = threading.Thread(target=worker.run_forever, args=(stop,), daemon=True)
+        runner.start()
+        yield
+        stop.set()
+        runner.join(timeout=10)
+
+    app = FastAPI(title="FDR Setu API", version="0.1.0", lifespan=lifespan)
     install_handlers(app)
     app.state.limiter = limiter
 
@@ -55,6 +70,8 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     app.include_router(api)
+    # Simulated bank for demos and tests, served from the same process.
+    app.mount("/simbank", simbank_app)
     return app
 
 

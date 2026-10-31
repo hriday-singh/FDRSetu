@@ -1,234 +1,139 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Calendar as CalendarIcon, Clock, Download } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { api } from '@/api/client'
-import type { Instrument, Alert } from '@/api/types'
-import { Card, CardHeader, CardTitle } from '@/components/ui/Card'
+import type { Instrument } from '@/api/types'
+import { Card } from '@/components/ui/Card'
 import { StatusPill } from '@/components/ui/StatusPill'
-import { formatPaiseToRupees, formatDate } from '@/lib/utils'
+import { depositStatus } from '@/lib/labels'
+import { cn, daysUntil, formatDate, formatPaiseToRupees, relativeDays } from '@/lib/utils'
 
+const HELD = new Set(['active', 'expiring', 'matured'])
+const HORIZON_DAYS = 90
+
+type Bucket = 'matured' | 'within30' | 'within60' | 'within90'
+
+const BUCKETS: { key: Bucket; title: string; tone: string }[] = [
+  { key: 'matured', title: 'Already matured', tone: 'text-error' },
+  { key: 'within30', title: 'Within 30 days', tone: 'text-warning' },
+  { key: 'within60', title: 'In 31 to 60 days', tone: 'text-ink' },
+  { key: 'within90', title: 'In 61 to 90 days', tone: 'text-ink' },
+]
+
+function bucketFor(days: number): Bucket {
+  if (days <= 0) return 'matured'
+  if (days <= 30) return 'within30'
+  if (days <= 60) return 'within60'
+  return 'within90'
+}
+
+/** Deposits AICTE holds that mature in the next 90 days, or have matured and not been settled. */
 export const CalendarView: React.FC = () => {
-  const currentMonth = 'October 2026'
-  const [instruments, setInstruments] = useState<Instrument[]>([])
-  const [alerts, setAlerts] = useState<Alert[]>([])
+  const [deposits, setDeposits] = useState<Instrument[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let ignore = false
-    async function load() {
-      try {
-        const [instRes, alertRes] = await Promise.all([
-          api.getInstruments({ limit: 100 }).catch(() => ({ items: [], total: 0, limit: 100, offset: 0 })),
-          api.getAlerts({ limit: 50 }).catch(() => ({ items: [], total: 0, limit: 50, offset: 0 })),
-        ])
-        if (!ignore) {
-          setInstruments(instRes.items || [])
-          setAlerts(alertRes.items || [])
-        }
-      } finally {
+    api
+      .getInstruments({ limit: 100 })
+      .then((res) => {
+        if (!ignore) setDeposits(res.items)
+      })
+      .catch((err: unknown) => {
+        if (!ignore) setError(err instanceof Error ? err.message : 'Could not load deposits.')
+      })
+      .finally(() => {
         if (!ignore) setLoading(false)
-      }
-    }
-    load()
+      })
     return () => {
       ignore = true
     }
   }, [])
 
-  // Dynamic window calculations based on anchor date: October 31, 2026
-  const windowCounts = useMemo(() => {
-    const anchorMs = Date.parse('2026-10-31')
-    let window90 = 0
-    let window60 = 0
-    let window30 = 0
-    let matured = 0
+  const upcoming = useMemo(
+    () =>
+      deposits
+        .filter((d) => d.maturity_date && HELD.has(depositStatus(d)) && daysUntil(d.maturity_date) <= HORIZON_DAYS)
+        .map((d) => ({ deposit: d, days: daysUntil(d.maturity_date as string) }))
+        .sort((a, b) => a.days - b.days),
+    [deposits]
+  )
 
-    instruments.forEach((inst) => {
-      if (!inst.maturity_date) return
-      const matMs = Date.parse(inst.maturity_date)
-      const diffDays = Math.round((matMs - anchorMs) / (1000 * 60 * 60 * 24))
-
-      if (diffDays <= 0) {
-        matured += 1
-      } else if (diffDays <= 30) {
-        window30 += 1
-      } else if (diffDays <= 60) {
-        window60 += 1
-      } else if (diffDays <= 90) {
-        window90 += 1
-      }
-    })
-
-    return { window90, window60, window30, matured }
-  }, [instruments])
-
-  const maturingItems = useMemo(() => {
-    return [...instruments]
-      .filter((i) => i.maturity_date)
-      .sort((a, b) => (a.maturity_date || '').localeCompare(b.maturity_date || ''))
-      .slice(0, 10)
-  }, [instruments])
+  const counts = useMemo(() => {
+    const c: Record<Bucket, number> = { matured: 0, within30: 0, within60: 0, within90: 0 }
+    for (const u of upcoming) c[bucketFor(u.days)] += 1
+    return c
+  }, [upcoming])
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-rule gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-            Maturity surveillance and alert centre
-          </h1>
-          <p className="text-xs text-muted mt-0.5">
-            Automated surveillance of statutory deposit expiries across statutory notification windows (Clause 1.4)
-          </p>
+          <h1 className="text-xl font-bold tracking-tight text-ink font-display">Maturing soon</h1>
+          <p className="text-sm text-muted mt-1">Deposits that mature in the next {HORIZON_DAYS} days, soonest first.</p>
         </div>
         <button
           type="button"
           onClick={() => api.downloadReport('alerts', 'csv')}
-          className="text-xs px-3 py-1.5 rounded-input border border-rule bg-paper hover:bg-paper-2 text-ink flex items-center gap-1.5 transition-colors self-start sm:self-auto focus-visible:outline-2 focus-visible:outline-accent"
-          title="Download statutory alert register CSV"
+          className="inline-flex items-center gap-1.5 self-start px-3 py-1.5 text-xs font-medium rounded-input border border-rule bg-paper hover:bg-paper-2 text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>Export Alert Register (CSV)</span>
+          Download list
         </button>
       </div>
 
-      {/* Alert Window Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-paper p-4">
-          <div className="text-xs text-muted font-medium">90-Day Advance Window</div>
-          <div className="text-2xl font-bold font-mono-numbers text-ink mt-1">
-            {loading ? '…' : windowCounts.window90}
-          </div>
-          <div className="text-xs text-muted mt-1">Early notification queue</div>
-        </Card>
+      {error && (
+        <div role="alert" className="p-3 rounded-input border border-error-border bg-error-bg text-sm text-error-fg">
+          {error}
+        </div>
+      )}
 
-        <Card className="bg-paper p-4">
-          <div className="text-xs text-muted font-medium">60-Day Renewal Notice</div>
-          <div className="text-2xl font-bold font-mono-numbers text-ink mt-1">
-            {loading ? '…' : windowCounts.window60}
-          </div>
-          <div className="text-xs text-muted mt-1">Renewal request expected</div>
-        </Card>
-
-        <Card className="bg-paper p-4">
-          <div className="text-xs text-warning-fg font-medium">30-Day Critical Window</div>
-          <div className="text-2xl font-bold font-mono-numbers text-warning mt-1">
-            {loading ? '…' : windowCounts.window30}
-          </div>
-          <div className="text-xs text-warning-fg mt-1">Action required before expiry</div>
-        </Card>
-
-        <Card className="bg-paper p-4">
-          <div className="text-xs text-error-fg font-medium">Matured Deposits</div>
-          <div className="text-2xl font-bold font-mono-numbers text-error mt-1">
-            {loading ? '…' : windowCounts.matured}
-          </div>
-          <div className="text-xs text-error-fg mt-1">Eligible for release or renewal</div>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {BUCKETS.map((b) => (
+          <Card key={b.key} className="p-4">
+            <div className="text-xs font-medium text-muted">{b.title}</div>
+            <div className={cn('text-2xl font-bold font-mono-numbers mt-1', counts[b.key] > 0 ? b.tone : 'text-ink')}>
+              {loading ? '…' : counts[b.key]}
+            </div>
+          </Card>
+        ))}
       </div>
 
-      {/* Upcoming Expiries Schedule */}
-      <Card className="bg-paper p-0 overflow-hidden">
-        <CardHeader className="p-4 border-b border-rule">
-          <div className="flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-ink" aria-hidden="true" />
-            <CardTitle>Maturity Schedule & Surveillance Register ({currentMonth})</CardTitle>
-          </div>
-          <span className="text-xs text-muted font-mono">
-            {instruments.length} active registered instruments
-          </span>
-        </CardHeader>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-rule bg-paper-2 text-muted font-medium">
-                <th className="p-3">Instrument Number</th>
-                <th className="p-3">Issuing Bank</th>
-                <th className="p-3 text-right">Principal</th>
-                <th className="p-3">Maturity Date</th>
-                <th className="p-3">Lifecycle State</th>
-                <th className="p-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-rule">
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="p-6 text-center text-muted">
-                    Loading surveillance calendar…
-                  </td>
-                </tr>
-              ) : maturingItems.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="p-6 text-center text-muted">
-                    No maturing instruments found in current surveillance cycle.
-                  </td>
-                </tr>
-              ) : (
-                maturingItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-paper-2 transition-colors">
-                    <td className="p-3 font-mono-numbers font-medium text-ink">
-                      <Link to={`/cases/${item.id}`} className="hover:underline">
-                        {item.number || `Instrument #${item.id}`}
-                      </Link>
-                      <div className="text-xs text-muted">Institution #{item.institution_id}</div>
-                    </td>
-                    <td className="p-3 text-ink-2">
-                      <div>{item.bank || 'Simulated Bank'}</div>
-                      <div className="text-xs text-muted">{item.branch || '-'}</div>
-                    </td>
-                    <td className="p-3 text-right font-mono-numbers font-bold text-ink">
-                      {formatPaiseToRupees(item.principal)}
-                    </td>
-                    <td className="p-3 font-mono-numbers text-ink font-semibold">
-                      {formatDate(item.maturity_date)}
-                    </td>
-                    <td className="p-3">
-                      <StatusPill status={item.lifecycle_status || 'active'} />
-                    </td>
-                    <td className="p-3 text-right">
-                      <Link
-                        to={`/cases/${item.id}`}
-                        className="px-2.5 py-1 text-xs font-medium rounded-input border border-rule bg-paper hover:bg-paper-2 text-ink"
-                      >
-                        Inspect
-                      </Link>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      {/* Surveillance Alerts Ledger */}
-      {alerts.length > 0 && (
-        <Card className="bg-paper p-4 space-y-3">
-          <div className="flex items-center gap-2 pb-2 border-b border-rule">
-            <Clock className="w-4 h-4 text-warning" />
-            <h3 className="text-sm font-semibold text-ink">
-              Recent surveillance alerts ({alerts.length})
-            </h3>
-          </div>
-          <div className="divide-y divide-rule text-xs">
-            {alerts.slice(0, 5).map((a) => (
-              <div key={a.id} className="py-2.5 flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-ink">{a.kind}</span>
-                    <StatusPill status={a.severity} label={a.severity} />
+      <Card className="p-0 overflow-hidden">
+        {loading ? (
+          <p className="p-6 text-center text-sm text-muted">Loading…</p>
+        ) : upcoming.length === 0 ? (
+          <p className="p-6 text-center text-sm text-muted">Nothing matures in the next {HORIZON_DAYS} days.</p>
+        ) : (
+          <ul className="divide-y divide-rule">
+            {upcoming.map(({ deposit: d, days }) => (
+              <li key={d.id}>
+                <Link
+                  to={`/cases/${d.id}`}
+                  className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 p-4 hover:bg-paper-2 transition-colors"
+                >
+                  <div className="sm:w-48 shrink-0">
+                    <div className={cn('text-sm font-semibold', days <= 30 ? 'text-warning-fg' : 'text-ink', days <= 0 && 'text-error-fg')}>
+                      {formatDate(d.maturity_date)}
+                    </div>
+                    <div className="text-xs text-muted">{relativeDays(d.maturity_date)}</div>
                   </div>
-                  <p className="text-xs text-muted">{a.message}</p>
-                </div>
-                <div className="text-right font-mono text-[11px] text-muted">
-                  Due: {formatDate(a.due_date)}
-                </div>
-              </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium text-ink truncate">{d.number || `Deposit ${d.id}`}</div>
+                    <div className="text-xs text-muted truncate">
+                      {d.bank}
+                      {d.branch ? `, ${d.branch}` : ''}
+                    </div>
+                  </div>
+                  <div className="text-sm font-mono-numbers text-ink sm:text-right">{formatPaiseToRupees(d.principal)}</div>
+                  <StatusPill status={depositStatus(d)} />
+                </Link>
+              </li>
             ))}
-          </div>
-        </Card>
-      )}
+          </ul>
+        )}
+      </Card>
     </div>
   )
 }

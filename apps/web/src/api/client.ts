@@ -365,7 +365,7 @@ export class ApiClient {
 
   async submitCaseDecision(
     instrumentId: number | string,
-    decision: 'accept' | 'reject' | 'refer',
+    decision: 'accept' | 'return' | 'hold' | 'refer' | 'reject',
     reason: string
   ): Promise<DecisionOut> {
     return this.request<DecisionOut>(`/cases/${instrumentId}/decision`, {

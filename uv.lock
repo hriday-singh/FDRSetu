@@ -731,6 +731,7 @@ dependencies = [
     { name = "rapidfuzz" },
     { name = "rapidocr" },
     { name = "sealing" },
+    { name = "simbank" },
     { name = "slowapi" },
     { name = "sqlalchemy" },
     { name = "uvicorn", extra = ["standard"] },
@@ -766,6 +767,7 @@ requires-dist = [
     { name = "rapidfuzz", specifier = ">=3.9" },
     { name = "rapidocr", specifier = ">=3.5" },
     { name = "sealing", editable = "packages/sealing" },
+    { name = "simbank", editable = "services/simbank" },
     { name = "slowapi", specifier = ">=0.1.9" },
     { name = "sqlalchemy", specifier = ">=2.0.30" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
@@ -2756,7 +2758,7 @@ wheels = [
 [[package]]
 name = "simbank"
 version = "0.1.0"
-source = { virtual = "services/simbank" }
+source = { editable = "services/simbank" }
 dependencies = [
     { name = "alembic" },
     { name = "fastapi" },

@@ -1,33 +1,53 @@
-# Frontend Architecture and View Specifications
+# Screens
 
-This directory contains the view specifications, layout structures, and custom component contracts for the FDR Setu web portal.
+What each page is for, who can open it, and where its code lives. Rules for writing frontend code are in `apps/web/README.md`.
 
-## Overview
+## Institution
 
-FDR Setu provides an interface for three primary user roles:
-1. Institution representatives submitting security deposit records, payment proofs, and release applications.
-2. Scrutiny and approving officers validating documents against handbook clauses, checking simulated bank seals, and issuing release clearances.
-3. Bureau administrators and auditors reviewing compliance, managing rule revisions, and monitoring alert pipelines.
+| Page | Address | What it is for | Code |
+|---|---|---|---|
+| My deposits | `/` | Totals (held, active, being checked, needs your action) and every deposit with its status and maturity date | `features/dashboard/DashboardView.tsx` |
+| Add a deposit | `/submit` | First asks "Do you already have an FDR from the bank?", then asks only for what that kind of deposit needs and the documents | `features/submit/AddDepositView.tsx` |
+| One deposit | `/deposits/:id` | Facts about the deposit, anything that needs attention, and buttons to renew or release | `features/deposits/DepositView.tsx` |
+| Renew or replace | `/submit/renewal/:id` | Add the new FDR that replaces a maturing one | `features/submit/SubmitRenewalView.tsx` |
+| Release a deposit | `/release/new` | Choose the deposit, attach four documents, confirm the declaration | `features/release/ReleaseNewView.tsx` |
 
-The interface adheres to an uncluttered, document-style aesthetic:
-- Off-white canvas (`#FBFBFA` or `#FFFFFF`) with crisp structural borders (`1px solid #EAEAEA`).
-- Typographic hierarchy powered by `Geist Sans` for clean data display and `Geist Mono` for financial figures, dates, and identifier codes.
-- Zero unnecessary decorations, zero gaudy gradients, and zero bloated explanatory cards. Actions, statuses, and validations are self-explanatory through direct labeling and clean visual cues.
-- Bespoke, non-generic primitives designed specifically for statutory compliance workflows (specialized date range selectors with 10-year handbook presets, segmented time inputs, keyboard-first searchable dropdowns, and Indian currency formatters).
+## AICTE staff
 
----
+| Page | Address | What it is for | Code |
+|---|---|---|---|
+| Home | `/` | Counts that link to the work (waiting for review, maturing soon, bank mismatches, releases), alerts, latest deposits | `features/dashboard/DashboardView.tsx` |
+| Review queue | `/queues/:queue` | Work waiting at each step: ready for review, needs correction, waiting for approval, waiting for the bank, release steps | `features/queues/QueuesView.tsx` |
+| Deposit case | `/cases/:id` | The documents beside what was read from them, rule checks, bank letter and certificate results, history, and accept / send back | `features/cases/CaseScrutinyView.tsx` |
+| All deposits | `/instruments` | Search and filter every deposit; "Bank mismatch" filter for deposits the bank did not confirm | `features/instruments/InstrumentsView.tsx` |
+| Maturing soon | `/calendar` | Deposits maturing in the next 90 days, soonest first | `features/calendar/CalendarView.tsx` |
+| Releases | `/release-desk` | Each release request: checks, clearances, release order, approval and sending to the bank | `features/release/ReleaseDeskView.tsx` |
+| Institution | `/institutions/:id` | One institution and its deposits | `features/institutions/InstitutionProfileView.tsx` |
 
-## Document Index
+## Admin only
 
-| Document | Subject | Target Views and Routes |
+| Page | Address | What it is for | Code |
+|---|---|---|---|
+| Settings | `/admin` | Reminder timings, bank contacts, bank signing keys | `features/admin/AdminConsoleView.tsx` |
+| Rules | `/rules` | The handbook rules, plus a deposit amount calculator | `features/rules/RulesExplorerView.tsx` |
+| Test lab | `/test-lab` | Runs the sample deposits through every check. Linked from Settings. | `features/lab/TestLabView.tsx` |
+
+## Status words
+
+Every status shown on screen comes from `src/lib/labels.ts`. The ones people see most:
+
+| Shown as | Colour | Meaning |
 |---|---|---|
-| [01_DESIGN_SYSTEM_AND_PRIMITIVES.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/01_DESIGN_SYSTEM_AND_PRIMITIVES.md) | Visual tokens, palette, and custom components | Design tokens, Date Selector, Time Selector, Searchable Select, Rupee Input, Bounding Box Overlay |
-| [02_APP_SHELL_AND_AUTHENTICATION.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/02_APP_SHELL_AND_AUTHENTICATION.md) | Shell navigation, role context, login | `/login`, persistent navigation bar, simulation watermark badge |
-| [03_ROLE_DASHBOARDS_AND_WORKLISTS.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/03_ROLE_DASHBOARDS_AND_WORKLISTS.md) | Home workspaces, queues, and registries | `/`, `/queues/:queue`, `/instruments` |
-| [04_INSTITUTION_SUBMISSION_FLOWS.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/04_INSTITUTION_SUBMISSION_FLOWS.md) | Deposit submission workflows | `/submit/online`, `/submit/legacy`, `/submit/renewal/:id` |
-| [05_CASE_SCRUTINY_WORKBENCH.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/05_CASE_SCRUTINY_WORKBENCH.md) | Officer scrutiny and evidence comparison | `/cases/:id` (Dual-pane PDF viewer, OCR bounding boxes, rule validation) |
-| [06_INSTITUTIONS_AND_CALENDAR.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/06_INSTITUTIONS_AND_CALENDAR.md) | Profile records and alert scheduling | `/institutions/:id`, `/calendar` |
-| [07_RELEASE_AND_REFUND_DESK.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/07_RELEASE_AND_REFUND_DESK.md) | Release applications and multi-unit clearance | `/release/new`, `/release-desk` |
-| [08_ADMIN_AND_TEST_LAB.md](file:///C:/Users/clash/Desktop/Codes/Web%20apps/FDRSetu/docs/frontend/08_ADMIN_AND_TEST_LAB.md) | Rule management, bank keys, and synthetic lab | `/rules`, `/admin/*`, `/test-lab` |
-| [API_GUIDE_FOR_DESIGNERS.md](API_GUIDE_FOR_DESIGNERS.md) | Roles, status vocabularies, data formatting, screen-to-endpoint map, required states | All views |
-| [API_REFERENCE.md](API_REFERENCE.md) | Generated endpoint and schema reference with raw OpenAPI JSON per schema | All views |
+| Reading documents | Blue | Just submitted; the server is reading the documents |
+| Awaiting review | Amber | Waiting for an AICTE officer |
+| Needs correction / Sent back | Amber | Something must be fixed |
+| Active | Green | Accepted and held by AICTE |
+| Maturing soon | Amber | Inside the reminder window before maturity |
+| Matured | Red | Maturity date has passed and nothing has been done yet |
+| Release requested | Blue | The institution asked for the deposit back |
+| Released | Green | Done |
+| Bank mismatch | Red | The bank's records disagree with the submission |
+
+Older, more detailed design specs are in `docs/archive/frontend-specs-v1/`. They are out of date.
+
+Other files here: `API_GUIDE_FOR_DESIGNERS.md` (which endpoint each screen calls) and `API_REFERENCE.md` (generated list of every endpoint).

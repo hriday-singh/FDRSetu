@@ -8,7 +8,7 @@ from typing import Any
 import pymupdf
 import segno
 
-from app.config import BANNER
+from simbank.config import BANNER
 
 QR_PREFIX = "FDRSEAL1"
 

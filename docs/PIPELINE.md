@@ -25,7 +25,7 @@ flowchart TD
   S --> T
 ```
 
-Runs in the worker as jobs. Each stage writes `check_result` rows with stage, rule id, rule version, outcome, severity and evidence.
+Runs as background jobs inside the API process. Each stage writes `check_result` rows with stage, rule id, rule version, outcome, severity and evidence.
 
 ### Stage 1: Intake (API, synchronous)
 
@@ -34,7 +34,7 @@ Runs in the worker as jobs. Each stage writes `check_result` rows with stage, ru
 - Exact duplicate by SHA-256 is flagged immediately.
 - Queue `extract_document`.
 
-### Stage 2: Classify and extract (worker)
+### Stage 2: Classify and extract (background job)
 
 1. Text layer: PyMuPDF `get_text("words")` gives words with boxes. If a page has fewer than ~20 words or the text is garbage, treat that page as a scan.
 2. Scan path: render at 300 DPI, OpenCV deskew (min-area-rect on text mask), four-point perspective fix for phone photos, light denoise. Then RapidOCR.
@@ -47,7 +47,7 @@ Runs in the worker as jobs. Each stage writes `check_result` rows with stage, ru
 6. Field confidence = lowest OCR line score among the words used, reduced when the parse needed a fallback pattern. Text-layer fields get confidence 1.0 with method `text_layer`.
 7. Low confidence on amount, dates, instrument number or holders sends the case to the correction queue.
 
-### Stages 3 to 7: Checks (worker, pure functions)
+### Stages 3 to 7: Checks (background job, pure functions)
 
 | Stage | Tools | Notes |
 |---|---|---|

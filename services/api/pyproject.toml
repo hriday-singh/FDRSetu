@@ -1,10 +1,11 @@
 [project]
 name = "fdrsetu-api"
 version = "0.1.0"
-description = "FDR Setu portal API, document pipeline, rules and worker"
+description = "FDR Setu portal API, document pipeline, rules and background jobs"
 requires-python = ">=3.12"
 dependencies = [
     "sealing",
+    "simbank",
     "fastapi>=0.115",
     "uvicorn[standard]>=0.30",
     "python-multipart>=0.0.9",
@@ -37,6 +38,7 @@ package = false
 
 [tool.uv.sources]
 sealing = { workspace = true }
+simbank = { workspace = true }
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { ZoomIn, ZoomOut, Maximize2, FileText } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { label } from '@/lib/labels'
 
 export interface BoundingBox {
   id: string
@@ -110,25 +111,19 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
                 <div className="flex items-center justify-between pb-3 border-b-2 border-ink">
                   <div>
                     <h4 className="text-base font-semibold font-sans text-ink">
-                      Simulated Deposit Certificate
+                      Page image not available
                     </h4>
                     <p className="text-xs font-sans text-muted">
-                      SimBank Commercial Branch Node | Lien to Member Secretary AICTE
+                      Showing the details read from this document instead.
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-xs font-mono-numbers text-muted block">
-                      Fixed Deposit Receipt
-                    </span>
                     <span className="text-xs font-mono-numbers font-bold text-ink">
                       {documentTitle}
                     </span>
                   </div>
                 </div>
 
-                <div className="my-2 py-1 px-2 bg-paper-2 rounded-input text-[11px] font-mono-numbers text-muted border border-rule">
-                  SYNTHETIC DEPOSIT RECORD FOR REGULATORY SCRUTINY SIMULATION
-                </div>
 
                 <div className="mt-4 space-y-3 font-sans text-xs">
                   {boxes.map((b) => (
@@ -140,7 +135,7 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
                         b.id === activeBoxId ? 'bg-accent-wash border-accent' : 'hover:bg-paper-2'
                       )}
                     >
-                      <span className="text-muted font-medium">{b.fieldName}:</span>
+                      <span className="text-muted font-medium">{label(b.fieldName)}:</span>
                       <span className="font-mono-numbers font-bold text-ink">
                         {b.extractedValue || '-'}
                       </span>
@@ -149,9 +144,6 @@ export const EvidenceCanvas: React.FC<EvidenceCanvasProps> = ({
                 </div>
               </div>
 
-              <div className="mt-6 pt-3 border-t border-rule text-center text-[11px] text-muted font-mono">
-                Cryptographically Sealed Document · Ed25519 Verified
-              </div>
             </div>
           )}
 

@@ -2,8 +2,8 @@ from logging.config import fileConfig
 
 from alembic import context
 
-import app.db  # noqa: F401  tables live in app.db
-from app.db import Base, engine
+import simbank.db  # noqa: F401  tables live in simbank.db
+from simbank.db import Base, engine
 
 if context.config.config_file_name:
     fileConfig(context.config.config_file_name)

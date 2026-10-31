@@ -1,12 +1,12 @@
 # API guide for frontend designers
 
-This guide covers what the FDR Setu API returns and what each screen has to design for. Field-level detail for every endpoint and schema is in [API_REFERENCE.md](API_REFERENCE.md), which is generated from `services/api/openapi.json`. The visual tokens these states map to are in [01_DESIGN_SYSTEM_AND_PRIMITIVES.md](01_DESIGN_SYSTEM_AND_PRIMITIVES.md).
+This guide covers what the FDR Setu API returns and what each screen has to design for. Field-level detail for every endpoint and schema is in [API_REFERENCE.md](API_REFERENCE.md), which is generated from `services/api/openapi.json`. How these states are shown (labels, colours, dates) is in `apps/web/README.md`; the screen list is in [README.md](README.md).
 
 ## Run it locally
 
 ```
 .\setup.ps1     # once: dependencies, .env files, migrations, synthetic seed data
-.\launch.ps1    # SimBank :8001, API :8000, worker, web :5173 (one window each)
+.\launch.ps1    # API :8000 (includes background jobs and SimBank), web :5173
 ```
 
 - Web app: http://localhost:5173. Use the quick role buttons on the login screen.
@@ -134,19 +134,20 @@ Every list endpoint returns the same page shape:
 | Screen | Reads | Writes |
 |---|---|---|
 | Login | — | `POST /auth/login`, then `GET /auth/me` |
-| Dashboard | `GET /dashboard/counts`, `GET /instruments?limit=10`, `GET /alerts?limit=10` | — |
-| Queues | `GET /queues/{name}` | — |
-| Master instruments | `GET /instruments` (filters above) | — |
-| Case scrutiny workbench | `GET /cases/{id}`: instrument, documents, OCR fields, rule checks, seal checks, letter clauses, notes, decisions, confirmations, alerts. Also `GET /cases/{id}/timeline` and `GET /documents/{id}/pages/{n}.png` | `POST /cases/{id}/decision`, `/approve`, `/notes`, `/fields/{field}/correct`, `/checks`; `POST /instruments/{id}/seal-check` |
+| Home / My deposits | `GET /dashboard/counts` (per lifecycle status, plus `pending`, `in_review`, `returned`, `discrepancy`, `open_alerts`), `GET /instruments`, `GET /alerts?status=open` | — |
+| Review queue | `GET /queues/{name}` | — |
+| All deposits | `GET /instruments` (filters above) | — |
+| Deposit case (staff) | `GET /cases/{id}`: instrument, documents, OCR fields, rule checks, seal checks, letter clauses, notes, decisions, confirmations, alerts. Also `GET /cases/{id}/timeline` and `GET /documents/{id}/pages/{n}.png` | `POST /cases/{id}/decision`, `/approve`, `/notes`, `/fields/{field}/correct`, `/checks`; `POST /instruments/{id}/seal-check` |
 | Bank confirmation | `GET /confirmations/{id}/pdf` | `POST /instruments/{id}/confirmation-request`, `/confirmation-reply`, `/bank-status` |
-| Institution 360 | `GET /institutions/{id}`, `GET /applications?institution_id=`, `GET /instruments?institution_id=` | — |
-| Submit online / legacy | — | `POST /documents` (multipart), `POST /applications`, `POST /instruments` |
+| Institution (staff) | `GET /institutions/{id}`, `GET /applications?institution_id=`, `GET /instruments?institution_id=` | — |
+| Add a deposit | — | `POST /instruments`, then `POST /documents` (multipart) per file |
+| One deposit (institution) | `GET /instruments/{id}`, `GET /alerts?instrument_id=&status=open` | — |
 | Renewal | `GET /instruments/{id}/chain` | `POST /instruments/{id}/renewal` |
-| Maturity calendar | `GET /instruments?maturity_from=&maturity_to=`, `GET /alerts` | `POST /alerts/{id}/ack` |
-| Release request | — | `POST /release` |
-| Release desk | `GET /release`, `GET /release/{id}` | `/prechecks`, `/clearances`, `/order`, `/approve`, `/send` |
-| Rules explorer | `GET /rules`, `GET /rules/{id}` | `POST /rules/{id}/status` (admin) |
-| Admin console | `GET /admin/trusted-keys`, `/users`, `/settings`, `/bank-contacts` | the matching POST/PUT calls |
+| Maturing soon | `GET /instruments?maturity_from=&maturity_to=`, `GET /alerts` | `POST /alerts/{id}/ack` |
+| Release a deposit | `GET /instruments` | `POST /release`, then `POST /documents` for the four documents |
+| Releases | `GET /release`, `GET /release/{id}` | `/prechecks`, `/clearances`, `/order`, `/approve`, `/send` |
+| Rules | `GET /rules`, `GET /rules/{id}` | `POST /rules/{id}/status` (admin) |
+| Settings | `GET /admin/trusted-keys`, `/users`, `/settings`, `/bank-contacts` | the matching POST/PUT calls |
 | Test lab | `GET /lab/results` | `POST /lab/run` |
 | Exports | `GET /reports/{name}?format=csv\|pdf`, where `name` is `instruments`, `alerts`, `matured_unclaimed` or `releases` | — |
 
@@ -173,7 +174,7 @@ Design each of these, not only the happy path:
    | `429 RATE_LIMITED` | "Too many requests, try again in a moment." Disable the button briefly. |
    | `500 INTERNAL` | A generic failure with the `request_id` shown in mono so support can trace it. |
 
-4. **Partial / async**: document extraction and SimBank replies happen in the background worker. Show `extracting` and "awaiting bank reply" as live states, not errors.
+4. **Partial / async**: document extraction and SimBank replies happen in the background. Show `extracting` and "awaiting bank reply" as live states, not errors.
 
 ## Keeping this current
 

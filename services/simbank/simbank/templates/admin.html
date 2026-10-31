@@ -8,7 +8,7 @@
 <tbody>
 {% for fd in fds %}
 <tr>
-  <td><a href="/admin/fd/{{ fd.fd_number }}">{{ fd.fd_number }}</a></td>
+  <td><a href="{{ request.scope.get('root_path', '') }}/admin/fd/{{ fd.fd_number }}">{{ fd.fd_number }}</a></td>
   <td>{{ fd.holder_names | join(", ") }}</td>
   <td>{{ fd.principal }}</td>
   <td>{{ fd.maturity_date }}</td>

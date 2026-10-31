@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { Search, Calculator } from 'lucide-react'
+import { SearchableSelect } from '@/components/ui/SearchableSelect'
+import { Field } from '@/components/ui/FormField'
 import { Card, CardTitle } from '@/components/ui/Card'
 import { formatRupees } from '@/lib/utils'
 
@@ -18,7 +20,7 @@ const ruleClauses: RuleClause[] = [
   {
     id: 'c-1',
     clauseNumber: 'Clause 1.12 & Table 1.4',
-    title: 'Statutory Security Deposit Schedule by Programme',
+    title: 'Deposit amount by programme',
     page: 10,
     edition: 'APH 2024-25 to 2026-27',
     status: 'VERIFIED',
@@ -39,7 +41,7 @@ const ruleClauses: RuleClause[] = [
   {
     id: 'c-3',
     clauseNumber: 'Clauses 1.4.3 and 1.4.6',
-    title: 'Cryptographic Digital Signature Requirement',
+    title: 'Documents must be digitally signed',
     page: 4,
     edition: 'APH 2024-25 to 2026-27',
     status: 'VERIFIED',
@@ -78,16 +80,30 @@ const ruleClauses: RuleClause[] = [
   },
 ]
 
+const PROGRAMMES = [
+  { value: '3500000', label: 'Engineering degree (₹ 35 lakh)' },
+  { value: '1500000', label: 'Diploma or PG (₹ 15 lakh)' },
+  { value: '500000', label: 'MCA or management (₹ 5 lakh)' },
+]
+const LAND = [
+  { value: '1', label: 'Own land' },
+  { value: '2', label: 'Leased land (double)' },
+]
+const CATEGORY = [
+  { value: '1', label: 'General' },
+  { value: '0.5', label: 'North-East or women (half)' },
+]
+
 export const RulesExplorerView: React.FC = () => {
   const [search, setSearch] = useState('')
   const [selectedClause, setSelectedClause] = useState<RuleClause>(ruleClauses[0])
 
   // Sandbox calculator state
-  const [calcProg, setCalcProg] = useState(3500000)
-  const [calcMultiplier, setCalcMultiplier] = useState(1.0)
-  const [calcConcession, setCalcConcession] = useState(1.0)
+  const [calcProg, setCalcProg] = useState('3500000')
+  const [calcLand, setCalcLand] = useState('1')
+  const [calcCategory, setCalcCategory] = useState('1')
 
-  const computedRequirement = calcProg * calcMultiplier * calcConcession
+  const computedRequirement = Number(calcProg) * Number(calcLand) * Number(calcCategory)
 
   const filtered = ruleClauses.filter(
     (c) =>
@@ -100,10 +116,10 @@ export const RulesExplorerView: React.FC = () => {
     <div className="space-y-6">
       <div className="pb-3 border-b border-rule">
         <h1 className="text-xl font-display font-bold tracking-tight text-ink">
-          Rules and handbook explorer
+          Rules
         </h1>
         <p className="text-xs text-graphite mt-0.5">
-          Verifiable statutory clauses from the AICTE Approval Process Handbook (APH 2024-25 to 2026-27)
+          The AICTE handbook rules that deposits are checked against.
         </p>
       </div>
 
@@ -114,7 +130,7 @@ export const RulesExplorerView: React.FC = () => {
             <Search className="w-3.5 h-3.5 text-graphite mr-2 shrink-0" />
             <input
               type="text"
-              placeholder="Search clause number or keywords…"
+              placeholder="Search rules"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full text-xs outline-none bg-transparent placeholder:text-graphite/60 text-ink"
@@ -194,50 +210,23 @@ export const RulesExplorerView: React.FC = () => {
           <Card>
             <div className="flex items-center gap-2 pb-2 mb-3 border-b border-rule">
               <Calculator className="w-4 h-4 text-accent" />
-              <CardTitle>Interactive Statutory Calculator Sandbox</CardTitle>
+              <CardTitle>How much deposit is needed?</CardTitle>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-              <div>
-                <label className="block text-graphite mb-1">Programme Base</label>
-                <select
-                  value={calcProg}
-                  onChange={(e) => setCalcProg(Number(e.target.value))}
-                  className="w-full text-xs rounded-xs border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-                >
-                  <option value={3500000}>Engineering UG (₹ 35L)</option>
-                  <option value={1500000}>Diploma / PG (₹ 15L)</option>
-                  <option value={500000}>MCA / Management (₹ 5L)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-graphite mb-1">Land Status</label>
-                <select
-                  value={calcMultiplier}
-                  onChange={(e) => setCalcMultiplier(Number(e.target.value))}
-                  className="w-full text-xs rounded-xs border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-                >
-                  <option value={1.0}>Owned Land (1.0x)</option>
-                  <option value={2.0}>Leased Land (2.0x)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-graphite mb-1">Category Concession</label>
-                <select
-                  value={calcConcession}
-                  onChange={(e) => setCalcConcession(Number(e.target.value))}
-                  className="w-full text-xs rounded-xs border border-rule p-1.5 bg-paper text-ink focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-                >
-                  <option value={1.0}>General (100%)</option>
-                  <option value={0.5}>North-East / Women (50%)</option>
-                </select>
-              </div>
+              <Field label="Programme">
+                <SearchableSelect options={PROGRAMMES} value={calcProg} onChange={setCalcProg} />
+              </Field>
+              <Field label="Land">
+                <SearchableSelect options={LAND} value={calcLand} onChange={setCalcLand} />
+              </Field>
+              <Field label="Category">
+                <SearchableSelect options={CATEGORY} value={calcCategory} onChange={setCalcCategory} />
+              </Field>
             </div>
 
             <div className="mt-4 p-3 bg-paper-2 rounded-xs border border-rule flex items-center justify-between text-xs">
-              <span className="text-graphite">Calculated Statutory Security Deposit:</span>
+              <span className="text-graphite">Deposit needed</span>
               <span className="text-base font-bold font-mono text-ink">
                 {formatRupees(computedRequirement)}
               </span>

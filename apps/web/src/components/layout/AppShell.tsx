@@ -3,23 +3,60 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '@/api/client'
 import {
   Shield,
-  FileCheck2,
-  FolderSync,
-  Building2,
+  ClipboardCheck,
+  Home,
   Calendar,
   BookOpen,
-  Sliders,
-  FlaskConical,
+  Settings,
   Upload,
-  Layers,
+  List,
   Menu,
   X,
   Search,
-  ExternalLink,
-  LogOut
+  HandCoins,
+  LogOut,
+  type LucideIcon,
 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthContext'
+import type { Role } from '@/api/types'
+import { label } from '@/lib/labels'
 import { cn } from '@/lib/utils'
+
+interface NavItem {
+  to: string
+  label: string
+  icon: LucideIcon
+  /** Path prefix that marks the item active, when it differs from `to`. */
+  match?: string
+  /** Dashboard count shown as a badge. */
+  count?: string
+}
+
+const INSTITUTION_NAV: NavItem[] = [
+  { to: '/', label: 'My deposits', icon: Home },
+  { to: '/submit', label: 'Add a deposit', icon: Upload },
+  { to: '/release/new', label: 'Release a deposit', icon: HandCoins, match: '/release' },
+]
+
+const STAFF_NAV: NavItem[] = [
+  { to: '/', label: 'Home', icon: Home },
+  { to: '/queues/needs-review', label: 'Review queue', icon: ClipboardCheck, match: '/queues', count: 'pending' },
+  { to: '/instruments', label: 'All deposits', icon: List },
+  { to: '/calendar', label: 'Maturing soon', icon: Calendar },
+  { to: '/release-desk', label: 'Releases', icon: HandCoins, count: 'release_requested' },
+]
+
+const ADMIN_NAV: NavItem[] = [
+  ...STAFF_NAV,
+  { to: '/admin', label: 'Settings', icon: Settings },
+  { to: '/rules', label: 'Rules', icon: BookOpen },
+]
+
+function navFor(role: Role | undefined): NavItem[] {
+  if (role === 'institution') return INSTITUTION_NAV
+  if (role === 'admin') return ADMIN_NAV
+  return STAFF_NAV
+}
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, signOut } = useAuth()
@@ -29,8 +66,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [searchQuery, setSearchQuery] = useState('')
   const [counts, setCounts] = useState<Record<string, number>>({})
 
-  const isInstitution = user?.role === 'institution'
-  const isOfficerOrAdmin = !!user && user.role !== 'institution'
+  const isStaff = !!user && user.role !== 'institution'
 
   useEffect(() => {
     if (!user) return
@@ -46,13 +82,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!searchQuery.trim()) return
-    const q = searchQuery.trim().toUpperCase()
-    const digits = q.replace(/[^0-9]/g, '')
-    if (digits) {
-      navigate(`/cases/${digits}`)
-    } else {
-      navigate(`/instruments?search=${encodeURIComponent(searchQuery)}`)
-    }
+    navigate(`/instruments?search=${encodeURIComponent(searchQuery.trim())}`)
     setSearchQuery('')
   }
 
@@ -88,7 +118,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </Link>
         </div>
 
-        {/* Global Quick Search */}
+        {/* Quick search (staff) */}
+        {isStaff && (
         <form
           onSubmit={handleSearchSubmit}
           className="hidden sm:flex items-center border border-muted rounded-input px-3 py-1.5 bg-paper-2 hover:bg-paper focus-within:bg-paper focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 transition-colors w-80"
@@ -96,7 +127,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <Search className="w-3.5 h-3.5 text-muted mr-2 shrink-0" aria-hidden="true" />
           <input
             type="text"
-            placeholder="Search Case ID, Instrument, Institute…"
+            placeholder="Find a deposit by number"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full text-xs outline-none bg-transparent placeholder:text-muted text-ink"
@@ -106,14 +137,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             Enter
           </kbd>
         </form>
+        )}
 
         {/* Right Header Status & User Profile */}
         <div className="flex items-center gap-3">
-          {/* SimBank Indicator */}
-          <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-pill bg-simbank-bg border border-simbank-border text-simbank-fg text-xs font-mono-numbers">
-            <span>SimBank Protocol (Port 8001)</span>
-          </div>
-
           {/* Active User Information & Role */}
           <div className="text-right hidden sm:block">
             <div className="flex items-center justify-end gap-1.5">
@@ -121,11 +148,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 {user?.name ?? 'Guest User'}
               </span>
               <span className="text-[11px] px-1.5 py-0.5 rounded-xs bg-paper-3 text-ink-2 font-medium">
-                {user?.role ?? 'None'}
+                {label(user?.role)}
               </span>
             </div>
             <span className="text-xs text-muted block leading-tight">
-              {user?.unit ?? ''}
+              {user?.institutionName ?? user?.unit ?? ''}
             </span>
           </div>
 
@@ -155,128 +182,22 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             mobileMenuOpen ? 'translate-x-0 shadow-card' : '-translate-x-full md:shadow-none'
           )}
         >
-          <div className="px-3 space-y-6 overflow-y-auto">
-            {/* Group 1: Workspace */}
-            <div>
-              <div className="text-xs font-medium text-muted px-2.5 mb-1.5">
-                Workspace
-              </div>
-              <nav className="space-y-0.5">
-                <SidebarLink to="/" icon={Layers} label="Dashboard" active={location.pathname === '/'} />
-                
-                {isOfficerOrAdmin && (
-                  <>
-                    <SidebarLink
-                      to="/queues/needs-correction"
-                      icon={FolderSync}
-                      label="Triage queues"
-                      active={location.pathname.startsWith('/queues')}
-                      badge={counts['pending'] !== undefined ? String(counts['pending']) : undefined}
-                    />
-                    <SidebarLink
-                      to="/cases/1"
-                      icon={FileCheck2}
-                      label="Case scrutiny"
-                      active={location.pathname.startsWith('/cases')}
-                    />
-                    <SidebarLink
-                      to="/release-desk"
-                      icon={ExternalLink}
-                      label="Release desk"
-                      active={location.pathname === '/release-desk'}
-                      badge={counts['release_requested'] !== undefined ? String(counts['release_requested']) : undefined}
-                    />
-                  </>
-                )}
-
-                {isInstitution && (
-                  <>
-                    <SidebarLink
-                      to="/submit/online"
-                      icon={Upload}
-                      label="New online deposit"
-                      active={location.pathname === '/submit/online'}
-                    />
-                    <SidebarLink
-                      to="/submit/legacy"
-                      icon={FileCheck2}
-                      label="Submit legacy FDR"
-                      active={location.pathname === '/submit/legacy'}
-                    />
-                    <SidebarLink
-                      to="/release/new"
-                      icon={ExternalLink}
-                      label="Request release"
-                      active={location.pathname === '/release/new'}
-                    />
-                  </>
-                )}
-              </nav>
-            </div>
-
-            {/* Group 2: Registers & Records */}
-            <div>
-              <div className="text-xs font-medium text-muted px-2.5 mb-1.5">
-                Registers
-              </div>
-              <nav className="space-y-0.5">
-                <SidebarLink
-                  to="/instruments"
-                  icon={Shield}
-                  label="Master instruments"
-                  active={location.pathname === '/instruments'}
-                />
-                <SidebarLink
-                  to="/institutions/1-4829104"
-                  icon={Building2}
-                  label="Institution 360"
-                  active={location.pathname.startsWith('/institutions')}
-                />
-                <SidebarLink
-                  to="/calendar"
-                  icon={Calendar}
-                  label="Maturity calendar"
-                  active={location.pathname === '/calendar'}
-                />
-              </nav>
-            </div>
-
-            {/* Group 3: Governance & Administration */}
-            <div>
-              <div className="text-xs font-medium text-muted px-2.5 mb-1.5">
-                Governance
-              </div>
-              <nav className="space-y-0.5">
-                <SidebarLink
-                  to="/rules"
-                  icon={BookOpen}
-                  label="Rules explorer"
-                  active={location.pathname === '/rules'}
-                />
-                {isOfficerOrAdmin && (
-                  <>
-                    <SidebarLink
-                      to="/admin"
-                      icon={Sliders}
-                      label="Admin and keys"
-                      active={location.pathname === '/admin'}
-                    />
-                    <SidebarLink
-                      to="/test-lab"
-                      icon={FlaskConical}
-                      label="Synthetic test lab"
-                      active={location.pathname === '/test-lab'}
-                    />
-                  </>
-                )}
-              </nav>
-            </div>
-          </div>
+          <nav className="px-3 space-y-0.5 overflow-y-auto" aria-label="Main">
+            {navFor(user?.role).map((item) => (
+              <SidebarLink
+                key={item.to}
+                to={item.to}
+                icon={item.icon}
+                label={item.label}
+                active={item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.match ?? item.to)}
+                badge={item.count && counts[item.count] ? String(counts[item.count]) : undefined}
+              />
+            ))}
+          </nav>
 
           {/* Sidebar Footer */}
           <div className="px-4 pt-3 border-t border-rule text-xs text-muted">
-            <p className="font-semibold text-ink-2">SIH 2026 Problem SIH26265</p>
-            <p className="text-[11px] text-muted">AICTE Security Deposit Portal</p>
+            <p className="text-[11px] text-muted">AICTE security deposits</p>
           </div>
         </aside>
 

@@ -6,8 +6,8 @@ import pytest
 import zxingcpp
 from fastapi.testclient import TestClient
 
-from app.certificate import indian_grouping, maturity_value, rupees_in_words
 from sealing import BadSignature, public_key_from_b64, seal_digest, verify
+from simbank.certificate import indian_grouping, maturity_value, rupees_in_words
 
 FD = {
     "holder_names": ["Alpha Educational Trust", "AICTE"],

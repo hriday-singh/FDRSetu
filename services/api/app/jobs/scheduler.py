@@ -1,17 +1,15 @@
-"""Daily jobs, scheduled through the job table itself: no cron, no APScheduler. The worker calls
-`schedule_daily` about once a minute; a kind is queued once per UTC day."""
+"""Daily jobs, scheduled through the job table itself: no cron, no APScheduler. The worker thread
+calls `schedule_daily` about once a minute; a kind is queued once per UTC day."""
 
-import sqlite3
 from datetime import datetime, time
 
 from sqlalchemy import select
 
-from app.config import get_settings
-from app.db import SessionLocal, engine, utcnow
+from app.db import SessionLocal, utcnow
 from app.jobs.queue import enqueue
 from app.models import Job
 
-DAILY = ("lifecycle_sweep", "bank_status_sweep", "backup_db")
+DAILY = ("lifecycle_sweep", "bank_status_sweep")
 
 
 def schedule_daily(now: datetime | None = None) -> list[str]:
@@ -29,23 +27,3 @@ def schedule_daily(now: datetime | None = None) -> list[str]:
                 queued.append(kind)
         session.commit()
     return queued
-
-
-def backup_db() -> str | None:
-    """Online SQLite backup into BACKUP_DIR, keeping the newest BACKUP_KEEP copies."""
-    if engine.dialect.name != "sqlite":
-        return None
-    s = get_settings()
-    s.backup_dir.mkdir(parents=True, exist_ok=True)
-    target = s.backup_dir / f"fdrsetu-{utcnow():%Y%m%d-%H%M%S}.db"
-    raw = engine.raw_connection()
-    try:
-        src = raw.driver_connection
-        assert isinstance(src, sqlite3.Connection)
-        with sqlite3.connect(target) as dst:
-            src.backup(dst)
-    finally:
-        raw.close()
-    for old in sorted(s.backup_dir.glob("fdrsetu-*.db"))[: -s.backup_keep]:
-        old.unlink()
-    return str(target)

@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { X, ShieldAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { SearchableSelect } from '@/components/ui/SearchableSelect'
 
 export interface ReasonModalProps {
   isOpen: boolean
@@ -12,15 +13,16 @@ export interface ReasonModalProps {
   actionLabel?: string
   isDestructive?: boolean
   categories?: string[]
+  /** Extra inputs shown above the reason, e.g. the corrected value. */
+  children?: React.ReactNode
 }
 
 const defaultCategories = [
-  'Illegible character resolved by direct visual scrutiny',
-  'Field truncated during document conversion',
-  'Discrepancy resolved through bank confirmation verification',
-  'Statutory Table 1.4 exception documented under regional policy',
-  'Typographical error corrected against verified certificate',
-  'Other administrative justification',
+  'Hard to read on the scan, checked by eye',
+  'Cut off on the scan',
+  'Confirmed with the bank',
+  'Typing mistake, checked against the certificate',
+  'Other reason',
 ]
 
 export const ReasonModal: React.FC<ReasonModalProps> = ({
@@ -28,10 +30,11 @@ export const ReasonModal: React.FC<ReasonModalProps> = ({
   onClose,
   onConfirm,
   title,
-  description = 'Every manual correction or regulatory decision is recorded in the immutable audit trail.',
-  actionLabel = 'Confirm Action',
+  description = 'This is saved in the case history.',
+  actionLabel = 'Confirm',
   isDestructive = false,
   categories = defaultCategories,
+  children,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState(categories[0] || '')
   const [notes, setNotes] = useState('')
@@ -71,32 +74,25 @@ export const ReasonModal: React.FC<ReasonModalProps> = ({
           </Dialog.Description>
 
           <div className="flex flex-col gap-3">
-            {/* Standard Category */}
+            {children}
+
             <div>
-              <label className="block text-xs font-medium text-ink-2 mb-1">
-                Standard Reason Category
-              </label>
-              <select
+              <span className="block text-xs font-medium text-ink-2 mb-1">Reason</span>
+              <SearchableSelect
+                options={categories.map((c) => ({ value: c, label: c }))}
                 value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full text-xs rounded-input border border-rule-2 bg-paper p-2 text-ink outline-none hover:border-rule-2 focus:border-accent focus:ring-2 focus:ring-accent/20"
-              >
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedCategory}
+              />
             </div>
 
             {/* Note elaboration */}
             <div>
               <label className="block text-xs font-medium text-ink-2 mb-1">
-                Additional Scrutiny Notes (Optional)
+                Note (optional)
               </label>
               <textarea
                 rows={3}
-                placeholder="Provide specific documentary references or rationale…"
+                placeholder="Anything else worth recording"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="w-full text-xs rounded-input border border-rule-2 bg-paper p-2 text-ink outline-none hover:border-rule-2 focus:border-accent focus:ring-2 focus:ring-accent/20 placeholder:text-muted"

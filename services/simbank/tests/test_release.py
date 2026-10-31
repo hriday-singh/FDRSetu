@@ -8,8 +8,8 @@ import pymupdf
 import pytest
 from fastapi.testclient import TestClient
 
-from app.db import utcnow
 from sealing import Ed25519PrivateKey, public_key_from_b64, public_key_to_b64, sign, verify
+from simbank.db import utcnow
 
 AICTE = Ed25519PrivateKey.generate()
 FD = {

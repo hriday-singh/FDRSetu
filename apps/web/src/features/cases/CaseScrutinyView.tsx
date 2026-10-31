@@ -14,7 +14,8 @@ import { EvidenceCanvas, type BoundingBox } from '@/components/ui/EvidenceCanvas
 import { StatusPill } from '@/components/ui/StatusPill'
 import { TenureIndicator } from '@/components/ui/TenureIndicator'
 import { ReasonModal } from '@/components/ui/ReasonModal'
-import { formatPaiseToRupees } from '@/lib/utils'
+import { formatDate, formatFieldValue, formatPaiseToRupees } from '@/lib/utils'
+import { depositStatus, label } from '@/lib/labels'
 
 export const CaseScrutinyView: React.FC = () => {
   const { id = '1' } = useParams<{ id: string }>()
@@ -58,19 +59,14 @@ export const CaseScrutinyView: React.FC = () => {
   if (errorMessage) {
     return (
       <div className="py-20 text-center max-w-md mx-auto space-y-4">
-        <div className="p-4 rounded-card border border-danger-border bg-danger-bg text-danger-fg text-sm font-medium">
-          {errorMessage.toLowerCase().includes('not allowed') || errorMessage.includes('403')
-            ? 'Access Restricted: Scrutiny Officer Authorization Required'
-            : errorMessage}
+        <div className="p-4 rounded-card border border-error-border bg-error-bg text-error-fg text-sm font-medium">
+          {errorMessage}
         </div>
-        <p className="text-xs text-muted">
-          Institutions can track their deposit instruments and verification status from their institution profile.
-        </p>
         <Link
           to="/instruments"
           className="inline-flex items-center px-3.5 py-1.5 rounded-input bg-accent text-accent-ink text-xs font-medium hover:bg-accent/90 transition-colors"
         >
-          View Registered Instruments
+          See all deposits
         </Link>
       </div>
     )
@@ -78,8 +74,8 @@ export const CaseScrutinyView: React.FC = () => {
 
   if (!caseData) {
     return (
-      <div className="py-20 text-center text-xs text-muted font-mono">
-        Loading case scrutiny records for #{id}…
+      <div className="py-20 text-center text-sm text-muted">
+        Loading…
       </div>
     )
   }
@@ -120,12 +116,12 @@ export const CaseScrutinyView: React.FC = () => {
         inst.id,
         targetField.field_name,
         correctedValueInput,
-        `${category}: ${notes}`,
+        notes ? `${category}: ${notes}` : category,
         targetField.document_id
       )
       await reloadCase()
       setFixModalOpen(false)
-      setDecisionNotice(`Field "${targetField.field_name}" corrected successfully. Audit event recorded.`)
+      setDecisionNotice(`${label(targetField.field_name)} corrected.`)
     } catch (err: unknown) {
       setDecisionNotice(`Failed to correct field: ${err instanceof Error ? err.message : 'Unknown error'}`)
     } finally {
@@ -133,18 +129,18 @@ export const CaseScrutinyView: React.FC = () => {
     }
   }
 
-  const handleDecision = async (decision: 'accept' | 'reject' | 'refer') => {
+  const handleDecision = async (decision: 'accept' | 'return') => {
     try {
       setActionInProgress(true)
       await api.submitCaseDecision(
         inst.id,
         decision,
-        `Scrutiny officer decision: ${decision.toUpperCase()} recorded from scrutiny desk.`
+        decision === 'accept' ? 'Accepted after scrutiny' : 'Sent back to the institution for correction'
       )
       await reloadCase()
-      setDecisionNotice(`Decision "${decision.toUpperCase()}" submitted successfully.`)
+      setDecisionNotice(`Decision saved: ${label(decision)}.`)
     } catch (err: unknown) {
-      setDecisionNotice(`Failed to submit decision: ${err instanceof Error ? err.message : 'Unknown error'}`)
+      setDecisionNotice(`Could not save the decision: ${err instanceof Error ? err.message : 'please try again'}`)
     } finally {
       setActionInProgress(false)
     }
@@ -163,24 +159,25 @@ export const CaseScrutinyView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-rule gap-3">
         <div className="flex items-center gap-3">
           <Link
-            to="/queues/needs-correction"
+            to="/queues/needs-review"
             className="p-1 rounded-input text-muted hover:text-ink hover:bg-paper-2 transition-colors focus-visible:outline-2 focus-visible:outline-accent"
-            aria-label="Back to queues"
+            aria-label="Back to review queue"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           </Link>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-base font-bold font-mono-numbers text-ink font-display">
-                Instrument {inst.number || `#${inst.id}`}
+                Deposit {inst.number || inst.id}
               </h1>
               {inst.review_priority && (
-                <StatusPill status={inst.review_priority} label={`${inst.review_priority} priority`} />
+                <StatusPill status={inst.review_priority} label={`${label(inst.review_priority)} priority`} />
               )}
-              <StatusPill status={inst.lifecycle_status || 'active'} />
+              <StatusPill status={depositStatus(inst)} />
+              <StatusPill status={inst.confirmation_status} />
             </div>
             <p className="text-xs text-muted mt-0.5">
-              Institution #{inst.institution_id} | Route: {inst.route} | Bank: {inst.bank || 'Simulated Bank'}
+              {label(inst.route)} · {inst.bank || 'Bank not given'}{inst.branch ? `, ${inst.branch}` : ''}
             </p>
           </div>
         </div>
@@ -188,7 +185,7 @@ export const CaseScrutinyView: React.FC = () => {
         {/* Action Status Summary */}
         <div className="flex items-center gap-3 text-xs">
           <div className="text-right">
-            <span className="text-muted block text-xs">Held Principal:</span>
+            <span className="text-muted block text-xs">Amount</span>
             <span className="font-mono-numbers font-bold text-ink">
               {formatPaiseToRupees(inst.principal)}
             </span>
@@ -220,7 +217,7 @@ export const CaseScrutinyView: React.FC = () => {
         <div className="p-3 bg-warning-bg border border-warning-border rounded-input text-xs text-warning-fg">
           <div className="flex items-center gap-1.5 font-semibold mb-1">
             <AlertTriangle className="w-3.5 h-3.5 text-warning" aria-hidden="true" />
-            <span>Automated Review Flags</span>
+            <span>Things to check</span>
           </div>
           <ul className="list-disc pl-5 space-y-0.5 text-xs text-warning-fg">
             {priorityReasons.map((reason, idx) => (
@@ -260,7 +257,7 @@ export const CaseScrutinyView: React.FC = () => {
                   : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              Fields ({caseData.fields.length})
+              Details read ({caseData.fields.length})
             </button>
             <button
               type="button"
@@ -271,7 +268,7 @@ export const CaseScrutinyView: React.FC = () => {
                   : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              Rule Proofs ({caseData.checks.length})
+              Rule checks ({caseData.checks.length})
             </button>
             <button
               type="button"
@@ -282,7 +279,7 @@ export const CaseScrutinyView: React.FC = () => {
                   : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              Letter Clauses ({caseData.letter_results.length})
+              Bank letter ({caseData.letter_results.length})
             </button>
             <button
               type="button"
@@ -293,7 +290,7 @@ export const CaseScrutinyView: React.FC = () => {
                   : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              Bank Seal
+              Bank certificate
             </button>
             <button
               type="button"
@@ -314,7 +311,7 @@ export const CaseScrutinyView: React.FC = () => {
             {activeTab === 'fields' && (
               <div className="space-y-3">
                 <div className="text-xs text-muted">
-                  Compare raw extracted values with normalised readings. Click any row to focus its location on the document canvas.
+                  What the system read from the documents. Click a row to see where it is on the page.
                 </div>
 
                 <div className="space-y-2">
@@ -336,7 +333,7 @@ export const CaseScrutinyView: React.FC = () => {
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-semibold text-ink">{f.field_name}</span>
+                          <span className="font-semibold text-ink">{label(f.field_name)}</span>
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`text-[11px] font-mono-numbers px-1.5 py-0.5 rounded-pill ${
@@ -345,7 +342,7 @@ export const CaseScrutinyView: React.FC = () => {
                                   : 'bg-paper-2 text-muted border border-rule'
                               }`}
                             >
-                              {conf}% Conf
+                              {conf}% sure
                             </span>
                             {f.corrected_value && (
                               <span className="text-[11px] bg-success-bg text-success-fg border border-success-border px-1.5 py-0.5 rounded-pill font-medium">
@@ -357,15 +354,15 @@ export const CaseScrutinyView: React.FC = () => {
 
                         <div className="grid grid-cols-2 gap-2 text-xs mt-1.5">
                           <div>
-                            <span className="text-muted block text-[11px]">Extracted Text:</span>
+                            <span className="text-muted block text-[11px]">As written</span>
                             <span className="font-mono-numbers font-medium text-ink">
                               {f.raw_text || f.value || '-'}
                             </span>
                           </div>
                           <div>
-                            <span className="text-muted block text-[11px]">Normalised:</span>
+                            <span className="text-muted block text-[11px]">Understood as</span>
                             <span className="font-mono-numbers font-medium text-ink">
-                              {f.normalised || f.value || '-'}
+                              {formatFieldValue(f.field_name, f.normalised || f.value)}
                             </span>
                           </div>
                         </div>
@@ -379,7 +376,7 @@ export const CaseScrutinyView: React.FC = () => {
 
                         {isLow && !f.corrected_value && (
                           <div className="mt-2 pt-1.5 border-t border-warning-border flex items-center justify-between">
-                            <span className="text-xs text-warning-fg">Low confidence reading</span>
+                            <span className="text-xs text-warning-fg">Not read clearly, please check</span>
                             <button
                               type="button"
                               onClick={(e) => {
@@ -404,31 +401,23 @@ export const CaseScrutinyView: React.FC = () => {
             {activeTab === 'checks' && (
               <div className="space-y-3">
                 <div className="text-xs text-muted">
-                  Automated checks cite official handbook clauses and display arithmetic proofs.
+                  Each check compares the deposit with an AICTE rule.
                 </div>
 
                 <div className="space-y-2.5">
                   {caseData.checks.map((chk) => (
                     <div key={chk.id} className="p-3 rounded-input border border-rule bg-paper-2 text-xs">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="font-semibold text-ink">{chk.rule_id}</span>
+                        <span className="font-semibold text-ink">{label(chk.rule_id)}</span>
                         <span className={`text-[11px] px-1.5 py-0.5 rounded-pill font-medium border ${
                           chk.outcome === 'pass'
                             ? 'bg-success-bg text-success-fg border-success-border'
                             : 'bg-warning-bg text-warning-fg border-warning-border'
                         }`}>
-                          {chk.outcome}
+                          {chk.outcome === 'pass' ? 'Passed' : label(chk.outcome)}
                         </span>
                       </div>
-                      <div className="text-xs text-muted mb-1.5">
-                        Stage: {chk.stage} · Version: {chk.rule_version}
-                      </div>
                       <p className="text-ink-2 text-xs leading-normal">{chk.message}</p>
-                      {chk.evidence_json && Object.keys(chk.evidence_json).length > 0 && (
-                        <div className="mt-2 p-1.5 bg-paper rounded-input border border-rule text-xs font-mono-numbers text-ink overflow-x-auto">
-                          Proof: {JSON.stringify(chk.evidence_json)}
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>
@@ -439,26 +428,26 @@ export const CaseScrutinyView: React.FC = () => {
             {activeTab === 'letter' && (
               <div className="space-y-3">
                 <div className="text-xs text-muted">
-                  Scrutiny of Certificate-3 and bank confirmation letter for required statutory protections.
+                  Whether the bank letter contains each protection AICTE needs.
                 </div>
 
                 <div className="space-y-2.5">
                   {caseData.letter_results.length === 0 ? (
                     <div className="p-4 rounded-input border border-rule text-center text-xs text-muted">
-                      No statutory letter clauses checked for this instrument.
+                      No bank letter checked for this deposit.
                     </div>
                   ) : (
                     caseData.letter_results.map((clause) => (
                       <div key={clause.id} className="p-3 rounded-input border border-rule bg-paper text-xs">
                         <div className="flex items-center justify-between mb-1">
-                          <span className="font-semibold text-ink">Clause {clause.clause_id}</span>
+                          <span className="font-semibold text-ink">{label(clause.clause_id)}</span>
                           {clause.state === 'pass' ? (
                             <CheckCircle2 className="w-4 h-4 text-success" aria-hidden="true" />
                           ) : (
                             <XCircle className="w-4 h-4 text-warning" aria-hidden="true" />
                           )}
                         </div>
-                        <p className="text-xs text-muted mb-2">State: {clause.state} · Page: {clause.page || 1}</p>
+                        <p className="text-xs text-muted mb-2">{clause.state === 'pass' ? 'Found' : 'Not found'} · page {clause.page || 1}</p>
                         {clause.quoted_text && (
                           <blockquote className="p-2 bg-paper-2 border-l-2 border-ink text-xs text-ink-2 rounded-r-input">
                             "{clause.quoted_text}"
@@ -475,25 +464,22 @@ export const CaseScrutinyView: React.FC = () => {
             {activeTab === 'seal' && (
               <div className="space-y-3">
                 {caseData.seal_checks.length > 0 ? (
-                  <div className="p-4 rounded-xs border border-simbank-border bg-simbank-bg text-xs space-y-3">
-                    <div className="flex items-center gap-2 text-simbank-fg font-semibold">
-                      <Key className="w-4 h-4 text-accent" aria-hidden="true" />
-                      <span>SimBank Cryptographic Certificate</span>
+                  <div className="p-4 rounded-input border border-rule bg-paper-2 text-xs space-y-2">
+                    <div className="flex items-center gap-2 text-ink font-semibold">
+                      <Key className="w-4 h-4 text-muted" aria-hidden="true" />
+                      <span>Bank certificate</span>
+                      <StatusPill
+                        status={caseData.seal_checks[0].result === 'valid' ? 'active' : 'discrepancy'}
+                        label={caseData.seal_checks[0].result === 'valid' ? 'Genuine' : 'Could not verify'}
+                      />
                     </div>
-
-                    <div className="space-y-1.5 text-xs text-ink font-mono-numbers">
-                      <div>Certificate ID: <strong>{caseData.seal_checks[0].cert_id || 'CERT-SIMBANK-VERIFIED'}</strong></div>
-                      <div>Verification Result: <strong className="text-success font-semibold">{caseData.seal_checks[0].result}</strong></div>
-                      <div>Verified Timestamp: {caseData.seal_checks[0].checked_at}</div>
-                    </div>
-
-                    <div className="pt-2 border-t border-simbank-border text-[11px] text-muted">
-                      Simulated bank seal cryptographically verified using Ed25519 signature protocol.
-                    </div>
+                    <p className="text-ink-2">
+                      Checked on {formatDate(caseData.seal_checks[0].checked_at)} against the bank&apos;s own records.
+                    </p>
                   </div>
                 ) : (
                   <div className="p-4 rounded-input border border-rule text-center text-xs text-muted">
-                    No cryptographic bank seal recorded. Awaiting direct bank confirmation.
+                    This deposit has no bank certificate to check. It can be confirmed with the bank by letter.
                   </div>
                 )}
               </div>
@@ -503,17 +489,17 @@ export const CaseScrutinyView: React.FC = () => {
             {activeTab === 'audit' && (
               <div className="space-y-2 text-xs">
                 <div className="text-xs text-muted mb-2">
-                  Tamper-evident hash-chained event records for this case.
+                  Everything that has happened to this deposit.
                 </div>
                 <div className="p-2.5 rounded-input border border-rule bg-paper-2 text-xs space-y-1">
-                  <div className="text-ink font-medium">Instrument Recorded</div>
-                  <div className="text-muted font-mono-numbers text-[11px]">Created at: {inst.created_at}</div>
+                  <div className="text-ink font-medium">Deposit submitted</div>
+                  <div className="text-muted text-[11px]">{formatDate(inst.created_at)}</div>
                 </div>
                 {caseData.decisions.map((d) => (
                   <div key={d.id} className="p-2.5 rounded-input border border-rule bg-paper-2 text-xs space-y-1">
-                    <div className="text-ink font-medium">Decision: {d.decision} by Officer #{d.decided_by}</div>
+                    <div className="text-ink font-medium">Decision: {label(d.decision)}</div>
                     <div className="text-muted text-[11px]">{d.reason}</div>
-                    <div className="text-muted font-mono-numbers text-[11px]">{d.decided_at}</div>
+                    <div className="text-muted text-[11px]">{formatDate(d.decided_at)}</div>
                   </div>
                 ))}
               </div>
@@ -524,23 +510,23 @@ export const CaseScrutinyView: React.FC = () => {
           <div className="p-3 border-t border-rule bg-paper-2">
             {inst.decision_status !== 'undecided' ? (
               <div className="flex items-center justify-between py-1">
-                <span className="text-xs text-muted font-medium">Scrutiny Status:</span>
+                <span className="text-xs text-muted font-medium">Decision</span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-pill bg-paper border border-rule text-xs font-semibold text-ink">
                   <CheckCircle2 className="w-3.5 h-3.5 text-accent" />
-                  Decision recorded: {inst.decision_status}
+                  {label(inst.decision_status)}
                 </span>
               </div>
             ) : (
               <>
                 <div className="flex items-center justify-between text-xs mb-2">
-                  <span className="text-muted font-medium">Scrutiny decision:</span>
+                  <span className="text-muted font-medium">Your decision</span>
                   {hasLowConfidenceFields ? (
                     <span className="text-warning font-medium text-xs">
-                      Fix low-confidence fields before acceptance
+                      Check the unclear details before accepting
                     </span>
                   ) : (
                     <span className="text-success font-medium text-xs">
-                      All verification gates satisfied
+                      All details checked
                     </span>
                   )}
                 </div>
@@ -549,10 +535,10 @@ export const CaseScrutinyView: React.FC = () => {
                   <button
                     type="button"
                     disabled={actionInProgress}
-                    onClick={() => handleDecision('reject')}
+                    onClick={() => handleDecision('return')}
                     className="flex-1 px-3 py-1.5 text-xs font-medium rounded-input border border-rule bg-paper hover:bg-paper-2 text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
                   >
-                    Return Case
+                    Send back
                   </button>
                   <button
                     type="button"
@@ -564,7 +550,7 @@ export const CaseScrutinyView: React.FC = () => {
                         : 'bg-accent text-accent-ink hover:opacity-90 shadow-key-accent'
                     }`}
                   >
-                    Accept Case
+                    Accept
                   </button>
                 </div>
               </>
@@ -579,10 +565,20 @@ export const CaseScrutinyView: React.FC = () => {
           isOpen={fixModalOpen}
           onClose={() => setFixModalOpen(false)}
           onConfirm={handleConfirmFix}
-          title={`Correct Field: ${targetField.field_name}`}
-          description={`Extracted value was "${targetField.raw_text || targetField.value || ''}". Enter corrected value and audit reason below.`}
-          actionLabel="Save Correction"
-        />
+          title={`Correct ${label(targetField.field_name).toLowerCase()}`}
+          description={`The system read "${targetField.raw_text || targetField.value || ''}". Enter the correct value and why.`}
+          actionLabel="Save correction"
+        >
+          <label className="block">
+            <span className="block text-xs font-medium text-ink-2 mb-1">Correct value</span>
+            <input
+              type="text"
+              value={correctedValueInput}
+              onChange={(e) => setCorrectedValueInput(e.target.value)}
+              className="w-full text-sm rounded-input border border-rule-2 bg-paper px-3 py-2 text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/20"
+            />
+          </label>
+        </ReasonModal>
       )}
     </div>
   )

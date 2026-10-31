@@ -16,7 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
-from app.config import get_settings
+from simbank.config import get_settings
 
 NAMING = {
     "ix": "ix_%(table_name)s_%(column_0_N_name)s",

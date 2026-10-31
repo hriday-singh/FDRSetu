@@ -125,11 +125,11 @@ Stack
 - Extraction: PyMuPDF (text layer and metadata), RapidOCR (PP-OCRv5 models on ONNX Runtime, English and Devanagari), OpenCV, zxing-cpp for QR, rapidfuzz, imagehash. Research and reasons in docs/PIPELINE.md.
 - Crypto: cryptography for Ed25519 (seals, instructions) and AES-GCM (document vault).
 - Letters: regex and phrase libraries with negation handling (spaCy optional).
-- Jobs: job table in SQLite, run by a separate worker process; APScheduler inside the worker for alerts. No Redis.
+- Jobs: job table in SQLite, run by a background thread inside the API process; daily jobs are queued through the same table. No Redis. (Changed from a separate worker process; see SIMPLIFICATION_PLAN.md.)
 - Tests: pytest. Run everything with docker-compose or a plain start script.
 - The demo runs fully locally. No cloud call in the live path.
 
-Ports: web 5173, API 8000, SimBank 8001.
+Ports: web 5173, API 8000 (SimBank is served by the API at `/simbank`).
 
 ---
 

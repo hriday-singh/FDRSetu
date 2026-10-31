@@ -35,7 +35,7 @@ jobs:
 
       - name: Mypy SimBank
         working-directory: services/simbank
-        run: uv run mypy app
+        run: uv run mypy simbank
 
       - name: Mypy API
         working-directory: services/api

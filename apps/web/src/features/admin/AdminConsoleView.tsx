@@ -1,38 +1,47 @@
 import React, { useState, useEffect } from 'react'
-import { Key, Mail, Sliders, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { api } from '@/api/client'
 import type { TrustedKey, BankContact, AppSettings } from '@/api/types'
 import { Card, CardHeader, CardTitle } from '@/components/ui/Card'
-import { formatDate } from '@/lib/utils'
+import { StatusPill } from '@/components/ui/StatusPill'
+import { cn, formatDate } from '@/lib/utils'
+
+type Section = 'reminders' | 'contacts' | 'keys'
+
+const SECTIONS: { key: Section; label: string }[] = [
+  { key: 'reminders', label: 'Reminders' },
+  { key: 'contacts', label: 'Bank contacts' },
+  { key: 'keys', label: 'Bank signing keys' },
+]
+
+function joinDays(days: number[]): string {
+  if (days.length <= 1) return days.join('')
+  return `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}`
+}
 
 export const AdminConsoleView: React.FC = () => {
-  const [activeSection, setActiveSection] = useState<'keys' | 'contacts' | 'settings'>('keys')
+  const [section, setSection] = useState<Section>('reminders')
   const [keys, setKeys] = useState<TrustedKey[]>([])
   const [contacts, setContacts] = useState<BankContact[]>([])
   const [settings, setSettings] = useState<AppSettings | null>(null)
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let ignore = false
-    async function load() {
-      try {
-        const [keysData, contactsData, settingsData] = await Promise.all([
-          api.getTrustedKeys(),
-          api.getBankContacts(),
-          api.getSettings(),
-        ])
-        if (!ignore) {
-          setKeys(keysData)
-          setContacts(contactsData)
-          setSettings(settingsData)
-        }
-      } catch (err: unknown) {
-        console.error('Failed to load admin console data:', err)
-      } finally {
+    Promise.all([api.getTrustedKeys(), api.getBankContacts(), api.getSettings()])
+      .then(([k, c, s]) => {
+        if (ignore) return
+        setKeys(k)
+        setContacts(c)
+        setSettings(s)
+      })
+      .catch((err: unknown) => {
+        if (!ignore) setError(err instanceof Error ? err.message : 'Could not load settings.')
+      })
+      .finally(() => {
         if (!ignore) setLoading(false)
-      }
-    }
-    load()
+      })
     return () => {
       ignore = true
     }
@@ -40,208 +49,126 @@ export const AdminConsoleView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="pb-3 border-b border-rule">
-        <h1 className="text-xl font-bold tracking-tight text-ink font-display">
-          Bureau administration and key directory
-        </h1>
-        <p className="text-xs text-muted mt-0.5">
-          Manage Ed25519 trusted participant bank keys, official contacts, and statutory surveillance parameters
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-ink font-display">Settings</h1>
+          <p className="text-sm text-muted mt-1">Reminder timings, bank contacts and the keys used to check bank documents.</p>
+        </div>
+        <Link to="/test-lab" className="self-start text-xs text-muted hover:text-ink hover:underline">
+          Open test lab
+        </Link>
       </div>
 
-      {/* Admin Tab Switcher */}
-      <div className="flex items-center gap-4 border-b border-rule text-xs font-medium">
-        <button
-          type="button"
-          onClick={() => setActiveSection('keys')}
-          className={`pb-2.5 transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-accent cursor-pointer ${
-            activeSection === 'keys' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'
-          }`}
-        >
-          Trusted Participant Keys ({keys.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSection('contacts')}
-          className={`pb-2.5 transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-accent cursor-pointer ${
-            activeSection === 'contacts' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'
-          }`}
-        >
-          Bank Verification Directory ({contacts.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveSection('settings')}
-          className={`pb-2.5 transition-colors border-b-2 focus-visible:outline-2 focus-visible:outline-accent cursor-pointer ${
-            activeSection === 'settings' ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'
-          }`}
-        >
-          Surveillance Thresholds
-        </button>
+      <div role="tablist" className="flex items-center gap-4 border-b border-rule text-sm overflow-x-auto">
+        {SECTIONS.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            role="tab"
+            aria-selected={section === s.key}
+            onClick={() => setSection(s.key)}
+            className={cn(
+              'pb-2.5 border-b-2 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-accent',
+              section === s.key ? 'border-accent font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'
+            )}
+          >
+            {s.label}
+          </button>
+        ))}
       </div>
+
+      {error && (
+        <div role="alert" className="p-3 rounded-input border border-error-border bg-error-bg text-sm text-error-fg">
+          {error}
+        </div>
+      )}
 
       {loading ? (
-        <div className="py-12 text-center text-xs text-muted font-mono">
-          Loading administration records…
-        </div>
+        <p className="py-12 text-center text-sm text-muted">Loading…</p>
       ) : (
         <>
-          {/* SECTION 1: TRUSTED BANK KEYS */}
-          {activeSection === 'keys' && (
-            <Card className="bg-paper">
+          {section === 'reminders' && settings && (
+            <Card className="max-w-xl">
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Key className="w-4 h-4 text-ink" aria-hidden="true" />
-                  <CardTitle>Ed25519 Participant Public Key Directory</CardTitle>
-                </div>
-                <span className="text-xs text-muted">Canonical JSON Verification (RFC 8785)</span>
+                <CardTitle>Reminder timings</CardTitle>
               </CardHeader>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-rule text-muted font-medium">
-                      <th className="pb-2">Participant ID</th>
-                      <th className="pb-2">Key ID</th>
-                      <th className="pb-2">Public Key (Base64)</th>
-                      <th className="pb-2">Valid From</th>
-                      <th className="pb-2">Environment Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-rule">
-                    {keys.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="py-4 text-center text-muted">
-                          No participant keys registered.
-                        </td>
-                      </tr>
-                    ) : (
-                      keys.map((k) => (
-                        <tr key={k.id}>
-                          <td className="py-2.5 font-semibold text-ink">
-                            {k.bank_id}
-                          </td>
-                          <td className="py-2.5 font-mono-numbers text-ink-2">{k.key_id}</td>
-                          <td className="py-2.5 font-mono-numbers text-muted truncate max-w-xs" title={k.public_key}>
-                            {k.public_key.slice(0, 32)}…
-                          </td>
-                          <td className="py-2.5 font-mono-numbers text-muted">{formatDate(k.added_at)}</td>
-                          <td className="py-2.5">
-                            {k.revoked_at ? (
-                              <span className="px-2 py-0.5 rounded-pill bg-danger-bg border border-danger-border text-danger-fg text-xs font-medium">
-                                Revoked
-                              </span>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-pill bg-simbank-bg border border-simbank-border text-simbank-fg text-xs font-medium">
-                                Active (Simulated Node)
-                              </span>
-                            )}
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+              <dl className="space-y-3 text-sm">
+                <Setting term="Remind before maturity" value={`${joinDays(settings.alert_windows_days ?? [])} days before`} />
+                <Setting term="Show as maturing soon" value={`${settings.expiring_within_days} days before maturity`} />
+                <Setting term="Expect renewal or release" value={`${settings.renewal_window_days} days before maturity`} />
+                <Setting term="Flag as not claimed" value={`${settings.unclaimed_after_days} days after maturity`} />
+                <Setting term="Check deposits with the bank every day" value={settings.bank_status_sweep ? 'On' : 'Off'} />
+              </dl>
             </Card>
           )}
 
-          {/* SECTION 2: BANK CONTACTS & DOMAINS */}
-          {activeSection === 'contacts' && (
-            <Card className="bg-paper">
+          {section === 'contacts' && (
+            <Card>
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-ink" aria-hidden="true" />
-                  <CardTitle>Authorized Commercial Bank Contacts & Domains</CardTitle>
-                </div>
-                <span className="text-xs text-muted">Official Dispatch Directory</span>
+                <CardTitle>Bank contacts</CardTitle>
+                <span className="text-xs text-muted">Where confirmation requests are sent</span>
               </CardHeader>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-rule text-muted font-medium">
-                      <th className="pb-2">Bank</th>
-                      <th className="pb-2">Official Email</th>
-                      <th className="pb-2">Domain</th>
-                      <th className="pb-2">Nodal Officer</th>
-                      <th className="pb-2">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-rule">
-                    {contacts.length === 0 ? (
-                      <tr>
-                        <td colSpan={5} className="py-4 text-center text-muted">
-                          No bank contacts registered.
-                        </td>
+              {contacts.length === 0 ? (
+                <p className="text-sm text-muted">No bank contacts yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-rule text-xs text-muted">
+                        <th className="pb-2 font-medium">Bank</th>
+                        <th className="pb-2 font-medium">Email</th>
+                        <th className="pb-2 font-medium">Contact person</th>
                       </tr>
-                    ) : (
-                      contacts.map((c) => (
+                    </thead>
+                    <tbody className="divide-y divide-rule">
+                      {contacts.map((c) => (
                         <tr key={c.id}>
-                          <td className="py-2.5 font-semibold text-ink">{c.bank}</td>
-                          <td className="py-2.5 font-mono text-ink-2">{c.email || '-'}</td>
-                          <td className="py-2.5 font-mono text-muted">{c.official_domain ? `@${c.official_domain}` : '-'}</td>
+                          <td className="py-2.5 font-medium text-ink">{c.bank}</td>
+                          <td className="py-2.5 text-ink-2">{c.email || '-'}</td>
                           <td className="py-2.5 text-ink-2">{c.officer || '-'}</td>
-                          <td className="py-2.5">
-                            <span className="px-2 py-0.5 rounded-pill bg-success-bg border border-success-border text-success-fg text-xs font-medium">
-                              Verified
-                            </span>
-                          </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </Card>
           )}
 
-          {/* SECTION 3: SURVEILLANCE & PIPELINE THRESHOLDS */}
-          {activeSection === 'settings' && (
-            <Card className="bg-paper">
+          {section === 'keys' && (
+            <Card>
               <CardHeader>
-                <div className="flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-ink" aria-hidden="true" />
-                  <CardTitle>Statutory Surveillance and Pipeline Parameters</CardTitle>
-                </div>
-                <span className="text-xs text-muted">AICTE Regulation Bureau Rules Engine</span>
+                <CardTitle>Bank signing keys</CardTitle>
+                <span className="text-xs text-muted">Used to check that bank certificates and replies are genuine</span>
               </CardHeader>
-
-              <div className="space-y-4 text-xs max-w-lg">
-                <div className="p-3 bg-paper-2 rounded-input border border-rule space-y-2">
-                  <div className="flex items-center gap-2 text-ink font-semibold">
-                    <ShieldCheck className="w-4 h-4 text-accent" />
-                    <span>Active Regulatory Configuration</span>
-                  </div>
-                  <div className="space-y-1.5 font-mono text-xs text-ink-2">
-                    <div>
-                      Advance Alert Windows:{' '}
-                      <strong className="text-ink">
-                        {settings?.alert_windows_days?.join(', ') || '365, 180, 90, 30, 0'} days
-                      </strong>
-                    </div>
-                    <div>
-                      Default Expiring Threshold:{' '}
-                      <strong className="text-ink">{settings?.expiring_within_days ?? 90} days</strong>
-                    </div>
-                    <div>
-                      Renewal Action Window:{' '}
-                      <strong className="text-ink">{settings?.renewal_window_days ?? 60} days</strong>
-                    </div>
-                    <div>
-                      Unclaimed Flag Window:{' '}
-                      <strong className="text-ink">{settings?.unclaimed_after_days ?? 90} days</strong>
-                    </div>
-                    <div>
-                      Sweep Active:{' '}
-                      <strong className="text-ink">{settings?.bank_status_sweep ? 'Enabled' : 'Disabled'}</strong>
-                    </div>
-                  </div>
+              {keys.length === 0 ? (
+                <p className="text-sm text-muted">No keys yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-rule text-xs text-muted">
+                        <th className="pb-2 font-medium">Bank</th>
+                        <th className="pb-2 font-medium">Key name</th>
+                        <th className="pb-2 font-medium">Added</th>
+                        <th className="pb-2 font-medium">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-rule">
+                      {keys.map((k) => (
+                        <tr key={k.id}>
+                          <td className="py-2.5 font-medium text-ink">{k.bank_id}</td>
+                          <td className="py-2.5 text-ink-2">{k.key_id}</td>
+                          <td className="py-2.5 text-ink-2">{formatDate(k.added_at)}</td>
+                          <td className="py-2.5">
+                            <StatusPill status={k.revoked_at ? 'blocked' : 'active'} label={k.revoked_at ? 'Revoked' : 'In use'} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-
-                <p className="text-xs text-muted">
-                  Parameters reflect statutory holding mandates under APH Clause 1.4 and Section 7.7.
-                </p>
-              </div>
+              )}
             </Card>
           )}
         </>
@@ -249,3 +176,10 @@ export const AdminConsoleView: React.FC = () => {
     </div>
   )
 }
+
+const Setting: React.FC<{ term: string; value: string }> = ({ term, value }) => (
+  <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-4">
+    <dt className="text-muted">{term}</dt>
+    <dd className="font-medium text-ink">{value}</dd>
+  </div>
+)

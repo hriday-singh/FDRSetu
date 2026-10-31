@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Shield, AlertCircle } from 'lucide-react'
+import { label } from '@/lib/labels'
 import { useAuth } from '@/auth/AuthContext'
 import { SEED_ACCOUNTS } from '@/auth/demoUsers'
 import type { Role } from '@/api/types'
@@ -64,14 +65,13 @@ export const LoginView: React.FC = () => {
         <Card className="p-6 space-y-5">
           <div className="flex border-b border-rule pb-3 justify-between items-center">
             <span className="text-xs font-semibold font-display text-ink">
-              Official access
+              Sign in
             </span>
-            <span className="text-[11px] font-mono text-graphite">SIH 2026</span>
           </div>
 
           {error && (
-            <div className="p-3 bg-error-bg border border-error-rule rounded-xs text-xs text-error-ink flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-error-ink shrink-0 mt-0.5" />
+            <div className="p-3 bg-error-bg border border-error-border rounded-xs text-xs text-error-fg flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-error-fg shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
           )}
@@ -79,7 +79,7 @@ export const LoginView: React.FC = () => {
           <form onSubmit={handleSignIn} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-graphite mb-1">
-                Staff or registered email
+                Email
               </label>
               <input
                 type="email"
@@ -108,51 +108,51 @@ export const LoginView: React.FC = () => {
               disabled={submitting}
               className="w-full py-2 bg-accent hover:bg-accent-deep disabled:opacity-50 text-accent-ink text-xs font-medium rounded-input flex items-center justify-center gap-1.5 transition-colors shadow-card cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
-              <span>{submitting ? 'Authenticating…' : 'Sign in to workbench'}</span>
+              <span>{submitting ? 'Signing in…' : 'Sign in'}</span>
             </button>
           </form>
 
           {/* Quick Demo Switcher */}
           <div className="pt-2 border-t border-rule space-y-2">
             <span className="text-[11px] font-medium text-graphite block">
-              Quick role switch (synthetic seed data)
+              Demo accounts
             </span>
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => handleQuickDemo('admin')}
-                className="px-2 py-2 text-xs font-mono text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+                className="px-2 py-2 text-xs text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
                 title={SEED_ACCOUNTS.admin.email}
               >
-                admin
+                {label('admin')}
               </button>
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => handleQuickDemo('approver')}
-                className="px-2 py-2 text-xs font-mono text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+                className="px-2 py-2 text-xs text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
                 title={SEED_ACCOUNTS.approver.email}
               >
-                approver
+                {label('approver')}
               </button>
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => handleQuickDemo('institution')}
-                className="px-2 py-2 text-xs font-mono text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+                className="px-2 py-2 text-xs text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
                 title={SEED_ACCOUNTS.institution.email}
               >
-                institution
+                {label('institution')}
               </button>
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => handleQuickDemo('scrutiny')}
-                className="px-2 py-2 text-xs font-mono text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
+                className="px-2 py-2 text-xs text-left bg-paper-2 hover:bg-paper-3 border border-rule rounded-xs text-ink transition-colors truncate focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer"
                 title={SEED_ACCOUNTS.scrutiny.email}
               >
-                scrutiny
+                {label('scrutiny')}
               </button>
             </div>
           </div>
@@ -160,8 +160,7 @@ export const LoginView: React.FC = () => {
 
         {/* Legal Disclaimer Notice */}
         <p className="text-xs text-center text-muted leading-normal">
-          Statutory compliance portal for AICTE Regulation Bureau. All sample institutions and data
-          are synthetic. SimBank is a simulated bank environment.
+          Demo version. All institutions, deposits and the bank are sample data.
         </p>
       </div>
     </div>

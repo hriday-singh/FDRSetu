@@ -14,16 +14,13 @@ flowchart TB
     WEB[React app]
   end
 
-  subgraph FDR_Setu[FDR Setu host]
-    API[API process<br/>uvicorn, FastAPI]
-    WRK[Worker process<br/>job runner + scheduler]
+  subgraph FDR_Setu[FDR Setu server, one process]
+    API[API<br/>uvicorn, FastAPI]
+    WRK[Background job thread<br/>job runner + daily schedule]
+    SB[SimBank, mounted at /simbank<br/>pretend bank + admin pages]
     DB[(fdrsetu.db)]
     VAULT[(vault/<br/>AES-GCM files)]
     KEYS[[aicte signing key<br/>env / key file]]
-  end
-
-  subgraph SimBank_host[SimBank, separate service]
-    SB[SimBank API + admin pages]
     SBDB[(simbank.db)]
     SBKEYS[[simbank signing key]]
   end
@@ -34,17 +31,17 @@ flowchart TB
   WRK --- DB
   WRK --- VAULT
   API -. signs with .-> KEYS
-  API -- release instruction --> SB
-  WRK -- certificate fetch, status check --> SB
+  WRK -- release instruction, certificate fetch, status check (HTTP) --> SB
   SB --- SBDB
   SB -. signs with .-> SBKEYS
 ```
 
 Why this shape
 
-- API stays fast. OCR and bank calls run in the worker, never in a request.
-- SimBank is a separate service with its own database and keys, so the protocol is real: FDR Setu can only trust what SimBank signs.
-- One worker process owns the scheduler. No duplicate alerts when the API runs more than one uvicorn worker.
+- One thing to start. The API starts a background job thread on startup (`app/jobs/worker.py`, `run_forever`), and mounts SimBank at `/simbank`.
+- API stays fast. Reading documents and bank calls run as jobs in that thread, never inside a request.
+- SimBank keeps its own database and keys and is still called over HTTP, so the trust model is unchanged: FDR Setu only trusts what SimBank signs. Swapping in a real bank means changing `SIMBANK_URL`.
+- Jobs live in the `job` table, so they survive restarts. Claiming is atomic, so running more than one API process is safe; daily jobs are idempotent.
 
 ---
 
@@ -55,7 +52,7 @@ fdr-setu/
   README.md
   docs/                      PLAN, ARCHITECTURE, FRONTEND, BACKEND, PIPELINE
   apps/web/                  React + TypeScript + Vite
-  services/api/              FastAPI portal API, pipeline, rules, worker
+  services/api/              FastAPI portal API, pipeline, rules, background jobs
     app/
       main.py                app factory, middleware, router mount
       config.py              pydantic-settings, reads .env
@@ -69,7 +66,7 @@ fdr-setu/
       rules/                 versioned JSON rules + loader
       storage/               vault read/write, encryption
       audit/                 hash-chained audit writer
-      jobs/                  worker loop, job handlers, scheduler
+      jobs/                  background job loop, job handlers, daily schedule
     migrations/              Alembic revisions (generated, applied by hand)
     tests/
   services/simbank/          FastAPI simulated bank
@@ -112,11 +109,11 @@ One SQLite file per service. Details of pragmas and concurrency in `BACKEND.md`.
 |---|---|---|
 | `fdrsetu.db` | All tables in PLAN.md section 11, plus `job` and `refresh_token` | WAL mode, foreign keys on |
 | `vault/` | Uploaded originals, generated PDFs | Encrypted at rest, file name is a random id, never the user's file name |
-| `simbank.db` | fd, certificate, event, used_nonce, instruction_log, key | Separate file, separate process |
+| `simbank.db` | fd, certificate, event, used_nonce, instruction_log, key | Separate file, same process (mounted at `/simbank`) |
 
 Money is stored as integer paise. Dates are ISO `YYYY-MM-DD`. No floats in signed payloads (interest rate is a string like `"7.00"`), because float formatting breaks canonical JSON.
 
-Backups: SQLite online backup (`sqlite3 fdrsetu.db ".backup backup.db"`) on a schedule, plus a copy of `vault/`. Both are needed together.
+Backups are an operations task, not part of the app: copy `fdrsetu.db` (`sqlite3 fdrsetu.db ".backup backup.db"`) and `vault/` together, for example from a nightly scheduled task.
 
 ---
 
@@ -169,7 +166,7 @@ Seal check and release are drawn in `README.md`. Bank status check:
 
 ```mermaid
 sequenceDiagram
-  participant S as Scheduler (worker)
+  participant S as Daily schedule (job thread)
   participant B as SimBank
   participant D as fdrsetu.db
   S->>D: Active instruments with simbank_fd_number
@@ -194,7 +191,7 @@ Sized for one bureau: thousands of institutions, tens of thousands of instrument
 Known ceilings and the upgrade path if they ever bite:
 
 - SQLite allows one writer at a time. WAL plus short transactions keeps this invisible at bureau scale. If write contention shows up, move to PostgreSQL; SQLAlchemy models and Alembic migrations carry over.
-- One worker process runs jobs one at a time per handler. OCR on CPU is about one to a few seconds a page. If the queue backs up, run more worker processes; job claiming is already atomic.
+- One job thread runs jobs one at a time. OCR on CPU is about one to a few seconds a page. If the queue backs up, run a second API process (or move `run_forever` back into its own process); job claiming is already atomic.
 - Vault is a local folder. If files must live on shared storage, swap the storage module for an S3-compatible bucket.
 - Everything is stateless across requests except the database and vault, so the API can run several uvicorn workers.
 

@@ -57,18 +57,18 @@ Invoke-In $api 'uv' @('run', 'alembic', 'upgrade', 'head')
 Invoke-In $simbank 'uv' @('run', 'alembic', 'upgrade', 'head')
 
 Write-Host "`n== Seed data ==" -ForegroundColor Cyan
-# Seed registers keys with SimBank, so SimBank must be up. Start it briefly if it is not.
-$simbankUrl = 'http://localhost:8001/public-key'
+# Seed registers keys with the simulated bank, which the API hosts. Start the API briefly if it is not up.
+$simbankUrl = 'http://localhost:8000/simbank/public-key'
 $started = $null
 try { Invoke-RestMethod $simbankUrl -TimeoutSec 2 | Out-Null } catch {
-    $started = Start-Process uv -ArgumentList 'run', 'uvicorn', 'app.main:app', '--port', '8001' `
-        -WorkingDirectory $simbank -WindowStyle Hidden -PassThru
+    $started = Start-Process uv -ArgumentList 'run', 'uvicorn', 'app.main:app', '--port', '8000' `
+        -WorkingDirectory $api -WindowStyle Hidden -PassThru
     $up = $false
-    for ($i = 0; $i -lt 30 -and -not $up; $i++) {
+    for ($i = 0; $i -lt 60 -and -not $up; $i++) {
         Start-Sleep -Seconds 1
         try { Invoke-RestMethod $simbankUrl -TimeoutSec 2 | Out-Null; $up = $true } catch {}
     }
-    if (-not $up) { taskkill /PID $started.Id /T /F | Out-Null; throw 'SimBank did not start on port 8001.' }
+    if (-not $up) { taskkill /PID $started.Id /T /F | Out-Null; throw 'The API did not start, so the seed could not run.' }
 }
 try {
     Invoke-In $api 'uv' @('run', 'python', '-m', 'app.seed')

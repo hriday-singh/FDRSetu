@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}FD {{ fd.fd_number }}{% endblock %}
 {% block body %}
-<p><a href="/admin">All deposits</a></p>
+<p><a href="{{ request.scope.get('root_path', '') }}/admin">All deposits</a></p>
 <h1>FD {{ fd.fd_number }}</h1>
 {% if message %}<p class="note" role="status">{{ message }}</p>{% endif %}
 <p>Lien {{ "active" if fd.lien_active else "released" }} for {{ fd.lien_beneficiary }}, {{ fd.lien_amount }} paise.
@@ -9,12 +9,12 @@ Facility: {{ "taken" if fd.facility_taken else "none" }}. {{ "Closed " ~ fd.clos
 <h2>Demo events</h2>
 <p>Each event changes what the next signed status check reports.</p>
 {% for event, label in [("take_loan", "Take a loan against it"), ("remove_lien", "Remove the lien"), ("close", "Close the deposit")] %}
-<form method="post" action="/admin/fd/{{ fd.fd_number }}/event">
+<form method="post" action="{{ request.scope.get('root_path', '') }}/admin/fd/{{ fd.fd_number }}/event">
   <input type="hidden" name="event" value="{{ event }}">
   <button type="submit">{{ label }}</button>
 </form>
 {% endfor %}
-<p>Bank letter: {% for q in ["good", "weak", "conditional", "contradictory"] %}<a href="/letter/{{ fd.fd_number }}?quality={{ q }}">{{ q }}</a> {% endfor %}</p>
+<p>Bank letter: {% for q in ["good", "weak", "conditional", "contradictory"] %}<a href="{{ request.scope.get('root_path', '') }}/letter/{{ fd.fd_number }}?quality={{ q }}">{{ q }}</a> {% endfor %}</p>
 <h2>Events</h2>
 <div class="scroll"><table>
 <thead><tr><th>At</th><th>Event</th><th>Detail</th></tr></thead>

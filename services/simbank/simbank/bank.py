@@ -12,9 +12,6 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.certificate import maturity_value, qr_token, render_pdf
-from app.config import BANNER, get_settings
-from app.db import FD, Certificate, Event, InstructionLog, TrustedKey, UsedNonce, utcnow
 from sealing import (
     BadSignature,
     Ed25519PrivateKey,
@@ -26,6 +23,9 @@ from sealing import (
     sign,
     verify,
 )
+from simbank.certificate import maturity_value, qr_token, render_pdf
+from simbank.config import BANNER, get_settings
+from simbank.db import FD, Certificate, Event, InstructionLog, TrustedKey, UsedNonce, utcnow
 
 CLOCK_SKEW = timedelta(minutes=5)
 MAX_LIFETIME = timedelta(minutes=15)

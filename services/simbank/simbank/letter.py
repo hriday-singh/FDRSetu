@@ -5,9 +5,9 @@ from typing import Literal
 
 import pymupdf
 
-from app.certificate import indian_grouping
-from app.config import BANNER
-from app.db import FD
+from simbank.certificate import indian_grouping
+from simbank.config import BANNER
+from simbank.db import FD
 
 Quality = Literal["good", "weak", "conditional", "contradictory"]
 

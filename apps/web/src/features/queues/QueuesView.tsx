@@ -7,50 +7,56 @@ import { Card } from '@/components/ui/Card'
 import { StatusPill } from '@/components/ui/StatusPill'
 import { TenureIndicator } from '@/components/ui/TenureIndicator'
 import { formatPaiseToRupees } from '@/lib/utils'
+import { label } from '@/lib/labels'
 
-const QUEUE_LABELS: Record<string, { title: string; desc: string }> = {
-  needs_correction: {
-    title: 'Needs Extraction Correction',
-    desc: 'Low-confidence OCR readings or field extraction discrepancies requiring human review before rule execution.',
-  },
+// Tabs in the order work flows through. `tab` is the short name, `title`/`desc` head the page.
+const QUEUES: Record<string, { tab: string; title: string; desc: string; path: string }> = {
   needs_review: {
-    title: 'Needs Scrutiny Decision',
-    desc: 'Deposit instruments with extracted fields ready for scrutiny officer verification and rule evaluation.',
+    tab: 'Ready for review',
+    title: 'Ready for review',
+    desc: 'Deposits whose documents have been read and are waiting for your decision.',
+    path: '/queues/needs-review',
+  },
+  needs_correction: {
+    tab: 'Needs correction',
+    title: 'Needs correction',
+    desc: 'Some details could not be read clearly from the documents. Check and correct them.',
+    path: '/queues/needs-correction',
   },
   awaiting_approval: {
-    title: 'Awaiting Approver Sign-off',
-    desc: 'Cases with proposed decisions awaiting secondary maker-checker approval.',
+    tab: 'Waiting for approval',
+    title: 'Waiting for approval',
+    desc: 'Decisions made by a scrutiny officer that need an approver to sign off.',
+    path: '/queues/awaiting-approval',
   },
   awaiting_bank_reply: {
-    title: 'Awaiting Bank Confirmation',
-    desc: 'Cases paused pending manual bank confirmation letter or simulator verification.',
+    tab: 'Waiting for bank',
+    title: 'Waiting for the bank',
+    desc: 'Deposits paused until the bank confirms them.',
+    path: '/queues/awaiting-bank-reply',
   },
   awaiting_clearance: {
-    title: 'Awaiting Bureau Clearances',
-    desc: 'Release requests pending sign-offs from Regional Office, Vigilance, PGRC, or Grants bureau.',
+    tab: 'Release clearances',
+    title: 'Releases waiting for clearances',
+    desc: 'Release requests that need sign-off from other AICTE units.',
+    path: '/queues/awaiting-clearance',
   },
   awaiting_order: {
-    title: 'Awaiting Sanction / NOC Order',
-    desc: 'Cleared release cases waiting for formal release order generation.',
+    tab: 'Release orders',
+    title: 'Releases waiting for an order',
+    desc: 'Cleared release requests that need a release order.',
+    path: '/queues/awaiting-order',
   },
   release_approval: {
-    title: 'Release Approval Desk',
-    desc: 'Release orders awaiting executive sign-off before dispatching instruction to bank.',
+    tab: 'Releases to approve',
+    title: 'Releases to approve',
+    desc: 'Release orders that need final approval before AICTE tells the bank.',
+    path: '/queues/release-approval',
   },
-}
-
-const QUEUE_ROUTES: Record<string, string> = {
-  needs_correction: '/queues/needs-correction',
-  needs_review: '/queues/needs-review',
-  awaiting_approval: '/queues/awaiting-approval',
-  awaiting_bank_reply: '/queues/awaiting-bank',
-  awaiting_clearance: '/queues/awaiting-clearance',
-  awaiting_order: '/queues/awaiting-order',
-  release_approval: '/queues/release-approval',
 }
 
 export const QueuesView: React.FC = () => {
-  const { queue: rawQueue = 'needs_correction' } = useParams<{ queue: string }>()
+  const { queue: rawQueue = 'needs_review' } = useParams<{ queue: string }>()
   const queueKey = rawQueue.replace(/-/g, '_')
 
   const [items, setItems] = useState<Instrument[]>([])
@@ -75,10 +81,7 @@ export const QueuesView: React.FC = () => {
     loadQueue()
   }, [queueKey])
 
-  const meta = QUEUE_LABELS[queueKey] || {
-    title: `Queue: ${queueKey}`,
-    desc: 'Active operational triage items.',
-  }
+  const meta = QUEUES[queueKey] ?? QUEUES.needs_review
 
   return (
     <div className="space-y-6">
@@ -94,23 +97,23 @@ export const QueuesView: React.FC = () => {
             </p>
           </div>
           <span className="text-xs font-mono-numbers font-medium px-2.5 py-1 bg-paper-2 border border-rule rounded-pill text-ink-2 self-start sm:self-auto">
-            {total} items in queue
+            {total} {total === 1 ? 'deposit' : 'deposits'}
           </span>
         </div>
 
         {/* Queue Switcher Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-          {Object.keys(QUEUE_LABELS).map((k) => (
+          {Object.entries(QUEUES).map(([k, q]) => (
             <Link
               key={k}
-              to={QUEUE_ROUTES[k] || `/queues/${k}`}
+              to={q.path}
               className={`px-2.5 py-1 rounded-input text-xs whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
                 queueKey === k
                   ? 'bg-accent text-accent-ink font-medium shadow-key-accent'
                   : 'bg-paper border border-rule text-ink-2 hover:bg-paper-2'
               }`}
             >
-              {k.replace(/_/g, ' ')}
+              {q.tab}
             </Link>
           ))}
         </div>
@@ -124,12 +127,11 @@ export const QueuesView: React.FC = () => {
 
       {loading ? (
         <div className="py-20 text-center text-xs text-muted">
-          Loading queue records from API…
+          Loading…
         </div>
       ) : error ? null : items.length === 0 ? (
         <Card className="p-8 text-center space-y-2 bg-paper">
-          <p className="text-xs text-muted font-medium">No items currently pending in this queue.</p>
-          <p className="text-xs text-muted">All cases under this filter have been processed or moved to another stage.</p>
+          <p className="text-sm text-muted font-medium">Nothing waiting here.</p>
         </Card>
       ) : (
         <Card className="p-4 bg-paper">
@@ -138,13 +140,12 @@ export const QueuesView: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-rule text-muted font-medium">
-                  <th className="pb-2">Case ID</th>
-                  <th className="pb-2">Instrument No.</th>
-                  <th className="pb-2">Bank and Branch</th>
-                  <th className="pb-2 text-right">Principal</th>
-                  <th className="pb-2">Tenure Progress</th>
-                  <th className="pb-2">Priority and Triggers</th>
-                  <th className="pb-2 text-right">Action</th>
+                  <th className="pb-2">Deposit</th>
+                  <th className="pb-2">Bank</th>
+                  <th className="pb-2 text-right">Amount</th>
+                  <th className="pb-2">Term</th>
+                  <th className="pb-2">Priority</th>
+                  <th className="pb-2 text-right"><span className="sr-only">Open</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-rule">
@@ -152,11 +153,8 @@ export const QueuesView: React.FC = () => {
                   <tr key={item.id} className="hover:bg-paper-2 transition-colors">
                     <td className="py-3 font-mono-numbers font-medium text-ink">
                       <Link to={`/cases/${item.id}`} className="hover:underline focus-visible:outline-2 focus-visible:outline-accent rounded">
-                        #{item.id}
+                        {item.number || `Deposit ${item.id}`}
                       </Link>
-                    </td>
-                    <td className="py-3 font-mono-numbers text-ink-2">
-                      {item.number}
                     </td>
                     <td className="py-3 text-ink-2">
                       {item.bank} {item.branch ? `(${item.branch})` : ''}
@@ -179,7 +177,7 @@ export const QueuesView: React.FC = () => {
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {item.review_priority && (
-                            <StatusPill status={item.review_priority} label={item.review_priority} />
+                            <StatusPill status={item.review_priority} label={`${label(item.review_priority)} priority`} />
                           )}
                           <StatusPill status={item.confirmation_status} />
                         </div>
@@ -198,7 +196,7 @@ export const QueuesView: React.FC = () => {
                         to={`/cases/${item.id}`}
                         className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-input border border-rule bg-paper hover:bg-paper-2 text-ink transition-colors focus-visible:outline-2 focus-visible:outline-accent"
                       >
-                        <span>Open case</span>
+                        <span>Open</span>
                       </Link>
                     </td>
                   </tr>
@@ -213,7 +211,7 @@ export const QueuesView: React.FC = () => {
               <div key={item.id} className="py-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <Link to={`/cases/${item.id}`} className="font-mono-numbers font-semibold text-ink hover:underline">
-                    Case #{item.id} · {item.number}
+                    {item.number || `Deposit ${item.id}`}
                   </Link>
                   <span className="font-mono-numbers font-bold text-ink">
                     {formatPaiseToRupees(item.principal)}
@@ -232,7 +230,7 @@ export const QueuesView: React.FC = () => {
                 <div className="flex items-center justify-between pt-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {item.review_priority && (
-                      <StatusPill status={item.review_priority} label={item.review_priority} />
+                      <StatusPill status={item.review_priority} label={`${label(item.review_priority)} priority`} />
                     )}
                     <StatusPill status={item.confirmation_status} />
                   </div>

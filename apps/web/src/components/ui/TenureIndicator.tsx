@@ -70,7 +70,7 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
               ? 'Matured'
               : remainingDays <= 60
               ? `${remainingDays}d left`
-              : `${remainingYears}y left`}
+              : `${remainingYears} years left`}
           </span>
         </div>
 
@@ -94,7 +94,7 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
         {/* Bottom micro legend */}
         <div className="flex justify-between gap-3 text-xs font-mono-numbers text-muted">
           <span>{formatDate(issueDate)}</span>
-          <span>{percentServed}% of {tenureYears}y served</span>
+          <span>{percentServed}% of {tenureYears} years done</span>
         </div>
       </div>
     )
@@ -107,7 +107,7 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
         <div className="flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
           <span className="font-semibold text-ink">
-            Statutory holding tenure: {tenureYears} years (Clause 1.12)
+            Deposit term: {tenureYears} years
           </span>
         </div>
 
@@ -121,7 +121,7 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
               : 'bg-success-bg text-success-fg border border-success-border'
           )}
         >
-          {isMatured ? 'Completed' : `${remainingDays} days remaining`}
+          {isMatured ? 'Matured' : `${remainingDays} days left`}
         </span>
       </div>
 
@@ -137,8 +137,8 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
           />
         </div>
         <div className="flex justify-between gap-3 text-xs font-mono-numbers text-muted">
-          <span>Issue date: {formatDate(issueDate)}</span>
-          <span>Maturity date: {formatDate(maturityDate)}</span>
+          <span>Issued {formatDate(issueDate)}</span>
+          <span>Matures {formatDate(maturityDate)}</span>
         </div>
       </div>
 
@@ -150,7 +150,7 @@ export const TenureIndicator: React.FC<TenureIndicatorProps> = ({
       {isCriticalWindow && (
         <div className="flex items-center gap-1.5 p-2 bg-error-bg rounded-input border border-error-border text-xs text-error-fg">
           <AlertTriangle className="w-3.5 h-3.5 text-error shrink-0" aria-hidden="true" />
-          <span>Statutory 30-day escalation notice dispatched to regional office.</span>
+          <span>Matures within 30 days.</span>
         </div>
       )}
     </div>

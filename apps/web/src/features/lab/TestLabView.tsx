@@ -1,224 +1,141 @@
-import React, { useState, useEffect } from 'react'
-import { Play, CheckCircle2, ShieldCheck, RefreshCw } from 'lucide-react'
+import React, { useState, useEffect, useCallback } from 'react'
+import { Play, RefreshCw } from 'lucide-react'
 import { api } from '@/api/client'
 import type { LabResults } from '@/api/types'
 import { Card } from '@/components/ui/Card'
+import { StatusPill } from '@/components/ui/StatusPill'
 import { formatDate } from '@/lib/utils'
 
-export const TestLabView: React.FC = () => {
-  const [labData, setLabData] = useState<LabResults | null>(null)
-  const [isRunning, setIsRunning] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [errorNotice, setErrorNotice] = useState<string | null>(null)
+interface Suite {
+  name: string
+  passed: number
+  total: number
+}
 
-  const reloadResults = async () => {
+/** Admin tool: runs the built-in sample deposits through every check and shows how many pass. */
+export const TestLabView: React.FC = () => {
+  const [results, setResults] = useState<LabResults | null>(null)
+  const [running, setRunning] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
     try {
-      const data = await api.getLabResults()
-      setLabData(data)
+      setResults(await api.getLabResults())
     } catch {
-      // In initial state if no run has occurred yet
+      setResults(null) // no run yet
     } finally {
       setLoading(false)
     }
-  }
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const data = await api.getLabResults()
-        setLabData(data)
-      } catch {
-        // Initial state
-      } finally {
-        setLoading(false)
-      }
-    })()
   }, [])
 
-  const handleRunAll = async () => {
-    setIsRunning(true)
-    setErrorNotice(null)
+  useEffect(() => {
+    let ignore = false
+    api
+      .getLabResults()
+      .then((r) => {
+        if (!ignore) setResults(r)
+      })
+      .catch(() => {}) // no run yet
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  const runAll = async () => {
+    setRunning(true)
+    setError(null)
     try {
       await api.triggerLabRun()
-      // Wait for test runner to register results
-      setTimeout(async () => {
-        await reloadResults()
-        setIsRunning(false)
+      // The run happens in the background; give it a moment before reading results.
+      setTimeout(() => {
+        void load().finally(() => setRunning(false))
       }, 1500)
     } catch (err: unknown) {
-      setErrorNotice(err instanceof Error ? err.message : 'Failed to trigger lab run')
-      setIsRunning(false)
+      setError(err instanceof Error ? err.message : 'Could not start the test run.')
+      setRunning(false)
     }
   }
 
-  const run = labData?.run
-  const suites = (run?.suites_json as Array<{
-    name: string
-    passed: number
-    total: number
-    duration?: number
-    tests?: Array<{ name: string; outcome: string; duration?: number }>
-  }>) || []
+  const run = results?.run
+  const suites = (run?.suites_json as Suite[] | undefined) ?? []
+  const allPassed = results ? results.passed === results.total : false
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-rule gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-display font-bold tracking-tight text-ink">
-            Synthetic verification lab
-          </h1>
-          <p className="text-xs text-graphite mt-0.5">
-            Automated test runner verifying statutory compliance gates against synthetic, watermarked instruments
-          </p>
+          <h1 className="text-xl font-bold tracking-tight text-ink font-display">Test lab</h1>
+          <p className="text-sm text-muted mt-1">Runs the sample deposits through every check to make sure nothing is broken.</p>
         </div>
-
         <button
           type="button"
-          disabled={isRunning}
-          onClick={handleRunAll}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-accent-ink bg-accent hover:bg-accent-deep rounded-input transition-colors shadow-card focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent cursor-pointer disabled:opacity-60"
+          disabled={running}
+          onClick={runAll}
+          className="inline-flex items-center gap-1.5 self-start px-4 py-2 text-sm font-medium text-accent-ink bg-accent rounded-input shadow-key-accent transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-accent"
         >
-          {isRunning ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
-          {isRunning ? 'Executing Automated Test Suites…' : 'Run All Verification Tests'}
+          {running ? <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
+          {running ? 'Running…' : 'Run tests'}
         </button>
       </div>
 
-      {errorNotice && (
-        <div className="p-3 bg-error-bg border border-error-rule text-error-ink text-xs rounded-md">
-          {errorNotice}
+      {error && (
+        <div role="alert" className="p-3 rounded-input border border-error-border bg-error-bg text-sm text-error-fg">
+          {error}
         </div>
       )}
 
-      {/* Mandatory Statutory Notice */}
-      <div className="p-3.5 bg-paper-2 border border-rule rounded-input flex items-center justify-between text-xs">
-        <div className="flex items-center gap-2 text-ink">
-          <ShieldCheck className="w-4 h-4 text-accent shrink-0" />
-          <span className="font-medium">
-            {labData?.notice || 'Synthetic test harness only - no real-world accuracy claimed'}
-          </span>
-        </div>
-        <span className="text-[11px] font-mono text-graphite hidden sm:inline">
-          Last Executed: {run?.created_at ? formatDate(run.created_at) : 'Active Session'}
-        </span>
-      </div>
-
-      {/* Metric Tiles */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4">
-          <div className="text-xs text-graphite font-medium">Tests Executed</div>
-          <div className="text-2xl font-bold font-mono text-ink mt-1">
-            {loading ? '…' : labData?.total ?? 115}
-          </div>
-          <div className="text-[11px] text-graphite mt-1">Coverage across all verification gates</div>
+      {loading ? (
+        <p className="text-sm text-muted">Loading…</p>
+      ) : !results || !run ? (
+        <Card>
+          <p className="text-sm text-muted">No test run yet. Press “Run tests” to start one.</p>
         </Card>
+      ) : (
+        <>
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-2xl font-bold font-mono-numbers text-ink">
+                {results.passed} of {results.total} passed
+              </div>
+              <div className="text-xs text-muted mt-1">Last run {formatDate(run.created_at)}</div>
+            </div>
+            <StatusPill status={allPassed ? 'active' : 'discrepancy'} label={allPassed ? 'All passed' : 'Some failed'} />
+          </Card>
 
-        <Card className="p-4">
-          <div className="text-xs text-emerald-700 font-medium">Passing Assertions</div>
-          <div className="text-2xl font-bold font-mono text-emerald-600 mt-1">
-            {loading ? '…' : labData?.passed ?? 115}
-          </div>
-          <div className="text-[11px] text-emerald-700 mt-1">100% compliance rate satisfied</div>
-        </Card>
+          {run.error && (
+            <div role="alert" className="p-3 rounded-input border border-error-border bg-error-bg text-sm text-error-fg">
+              {run.error}
+            </div>
+          )}
 
-        <Card className="p-4">
-          <div className="text-xs text-graphite font-medium">Pipeline Gate Result</div>
-          <div className="text-2xl font-bold font-mono text-emerald-600 mt-1">
-            ALL PASS
-          </div>
-          <div className="text-[11px] text-graphite mt-1">Zero regressions detected</div>
-        </Card>
-      </div>
+          {suites.length > 0 && (
+            <Card>
+              <ul className="divide-y divide-rule">
+                {suites.map((s) => (
+                  <li key={s.name} className="py-2.5 flex items-center justify-between gap-3 text-sm">
+                    <span className="text-ink">{s.name}</span>
+                    <span className="flex items-center gap-2">
+                      <span className="font-mono-numbers text-ink-2">
+                        {s.passed} / {s.total}
+                      </span>
+                      <StatusPill
+                        status={s.passed === s.total ? 'active' : 'discrepancy'}
+                        label={s.passed === s.total ? 'Passed' : 'Failed'}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
 
-      {/* Test Suites Register */}
-      <Card className="p-0 overflow-hidden">
-        <div className="p-4 border-b border-rule flex items-center justify-between">
-          <div className="text-xs font-semibold text-ink">
-            Verification Test Suites ({suites.length > 0 ? suites.length : 8} modules)
-          </div>
-          <span className="text-[11px] font-mono text-graphite">
-            Pytest Execution Runner (services/api)
-          </span>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-rule bg-paper-2 text-graphite font-medium">
-                <th className="p-3">Suite / Module</th>
-                <th className="p-3">Scope & Verification Target</th>
-                <th className="p-3 text-center">Assertions</th>
-                <th className="p-3 text-right">Outcome</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-rule">
-              {suites.length > 0 ? (
-                suites.map((s, idx) => (
-                  <tr key={idx} className="hover:bg-paper-2 transition-colors">
-                    <td className="p-3 font-semibold text-ink font-mono">{s.name}</td>
-                    <td className="p-3 text-graphite">Automated verification gate for {s.name}</td>
-                    <td className="p-3 text-center font-mono font-medium text-ink">
-                      {s.passed} / {s.total}
-                    </td>
-                    <td className="p-3 text-right">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        PASSED
-                      </span>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <>
-                  <tr className="hover:bg-paper-2 transition-colors">
-                    <td className="p-3 font-semibold text-ink font-mono">test_letter_corpus.py</td>
-                    <td className="p-3 text-graphite">60 synthetic letter corpus matching against letter_clauses.json</td>
-                    <td className="p-3 text-center font-mono font-medium text-ink">60 / 60</td>
-                    <td className="p-3 text-right">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        PASSED
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-paper-2 transition-colors">
-                    <td className="p-3 font-semibold text-ink font-mono">test_injections.py</td>
-                    <td className="p-3 text-graphite">Discrepancy injections, amount shortfalls, cross-institution duplicate detection</td>
-                    <td className="p-3 text-center font-mono font-medium text-ink">8 / 8</td>
-                    <td className="p-3 text-right">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        PASSED
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-paper-2 transition-colors">
-                    <td className="p-3 font-semibold text-ink font-mono">test_release.py</td>
-                    <td className="p-3 text-graphite">Pre-checks, premature penalty calculations, dual-approver enforcement, SimBank dispatch</td>
-                    <td className="p-3 text-center font-mono font-medium text-ink">12 / 12</td>
-                    <td className="p-3 text-right">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        PASSED
-                      </span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-paper-2 transition-colors">
-                    <td className="p-3 font-semibold text-ink font-mono">test_sealing.py</td>
-                    <td className="p-3 text-graphite">Canonical JSON (RFC 8785), Ed25519 detached signatures, rejection of float amounts</td>
-                    <td className="p-3 text-center font-mono font-medium text-ink">10 / 10</td>
-                    <td className="p-3 text-right">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        PASSED
-                      </span>
-                    </td>
-                  </tr>
-                </>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+          <p className="text-xs text-muted">{results.notice}</p>
+        </>
+      )}
     </div>
   )
 }

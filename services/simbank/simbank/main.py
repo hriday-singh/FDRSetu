@@ -10,10 +10,10 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
-from app import bank, letter
-from app.config import BANNER, get_settings
-from app.db import FD, get_session
 from sealing import public_key_to_b64
+from simbank import bank, letter
+from simbank.config import BANNER, get_settings
+from simbank.db import FD, get_session
 
 DbSession = Annotated[Session, Depends(get_session)]
 
@@ -197,10 +197,14 @@ def admin_fd(request: Request, fd_number: str, session: DbSession) -> HTMLRespon
 
 @app.post("/admin/fd/{fd_number}/event")
 def admin_event(
-    fd_number: str, event: Annotated[bank.DemoEvent, Form()], session: DbSession
+    request: Request,
+    fd_number: str,
+    event: Annotated[bank.DemoEvent, Form()],
+    session: DbSession,
 ) -> RedirectResponse:
     refusal = bank.demo_event(session, _fd(session, fd_number), event)
     message = f"Refused: {refusal}" if refusal else f"Applied: {event}"
+    root = request.scope.get("root_path", "")  # "/simbank" when mounted inside the API
     return RedirectResponse(
-        f"/admin/fd/{fd_number}?{urlencode({'message': message})}", status_code=303
+        f"{root}/admin/fd/{fd_number}?{urlencode({'message': message})}", status_code=303
     )
